@@ -1,0 +1,150 @@
+import struct, zlib, os
+
+def create_png(filename, size, bg_color=(99, 102, 241), fg_color=(255, 255, 255)):
+    width, height = size, size
+    pixels = [[list(bg_color) + [255] for _ in range(width)] for _ in range(height)]
+    radius = int(size * 0.22)
+    for y in range(height):
+        for x in range(width):
+            in_corner = False
+            cx, cy = 0, 0
+            if x < radius and y < radius:
+                cx, cy, in_corner = radius, radius, True
+            elif x >= width - radius and y < radius:
+                cx, cy, in_corner = width - radius - 1, radius, True
+            elif x < radius and y >= height - radius:
+                cx, cy, in_corner = radius, height - radius - 1, True
+            elif x >= width - radius and y >= height - radius:
+                cx, cy, in_corner = width - radius - 1, height - radius - 1, True
+            if in_corner and (((x - cx) ** 2 + (y - cy) ** 2) ** 0.5) > radius:
+                pixels[y][x] = [0, 0, 0, 0]
+
+    pad_x = int(size * 0.24)
+    pad_y = int(size * 0.28)
+    box_w = size - 2 * pad_x
+    box_h = int(size * 0.46)
+    border = max(3, int(size * 0.045))
+    for y in range(pad_y, pad_y + box_h):
+        for x in range(pad_x, pad_x + box_w):
+            if pixels[y][x][3] == 0:
+                continue
+            is_top_bar = y < pad_y + int(box_h * 0.28)
+            is_border = (x < pad_x + border or x >= pad_x + box_w - border or y < pad_y + border or y >= pad_y + box_h - border)
+            if is_top_bar or is_border:
+                pixels[y][x] = list(fg_color) + [255]
+
+    pin_w = max(4, int(size * 0.065))
+    pin_h = int(size * 0.11)
+    for pin_x in [pad_x + int(box_w * 0.25), pad_x + box_w - int(box_w * 0.25) - pin_w]:
+        for y in range(pad_y - int(pin_h * 0.55), pad_y + int(pin_h * 0.45)):
+            for x in range(pin_x, pin_x + pin_w):
+                if 0 <= x < width and 0 <= y < height and pixels[y][x][3] > 0:
+                    pixels[y][x] = list(fg_color) + [255]
+
+    dot_r = max(4, int(size * 0.07))
+    dot_cx = size // 2
+    dot_cy = pad_y + int(box_h * 0.63)
+    for y in range(dot_cy - dot_r, dot_cy + dot_r + 1):
+        for x in range(dot_cx - dot_r, dot_cx + dot_r + 1):
+            if 0 <= x < width and 0 <= y < height and pixels[y][x][3] > 0:
+                if ((x - dot_cx) ** 2 + (y - dot_cy) ** 2) ** 0.5 <= dot_r:
+                    pixels[y][x] = list(fg_color) + [255]
+
+    def png_chunk(chunk_type, data):
+        chunk = chunk_type + data
+        return struct.pack("!I", len(data)) + chunk + struct.pack("!I", zlib.crc32(chunk) & 0xffffffff)
+
+    raw_data = b"".join(b"\x00" + b"".join(bytes(px) for px in row) for row in pixels)
+    ihdr = struct.pack("!IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    idat = zlib.compress(raw_data, level=9)
+    png_bytes = b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr) + png_chunk(b"IDAT", idat) + png_chunk(b"IEND", b"")
+    with open(filename, "wb") as f:
+        f.write(png_bytes)
+
+os.makedirs("icons", exist_ok=True)
+create_png("icons/icon-192.png", 192)
+create_png("icons/icon-512.png", 512)
+
+manifest_json = '''{
+  "name": "Minha Agenda",
+  "short_name": "Minha Agenda",
+  "description": "Controle interno de atendimentos, valores e anotações",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+'''
+
+service_worker_js = '''const CACHE_NAME = 'minha-agenda-pwa-v1';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      const networkFetch = fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && event.request.url.startsWith(self.location.origin)) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+          }
+          return networkResponse;
+        })
+        .catch(() => cachedResponse);
+
+      return cachedResponse || networkFetch;
+    })
+  );
+});
+'''
+
+with open("manifest.json", "w", encoding="utf-8") as f:
+    f.write(manifest_json)
+
+with open("service-worker.js", "w", encoding="utf-8") as f:
+    f.write(service_worker_js)
+
+print("Arquivos prontos.")

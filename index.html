@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Agenda - Controle de Clientes</title>
+    <meta name="theme-color" content="#09090b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Minha Agenda">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#09090b',
+                            900: '#121215',
+                            850: '#18181c',
+                            800: '#222227',
+                            700: '#2e2e35',
+                        },
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            400: '#818cf8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121215;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e2e35;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+            opacity: 0.75;
+            transition: opacity 0.2s;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover,
+        input[type="time"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-dark-950 text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- Notificação Toast Customizada -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-dark-900 border border-dark-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 text-rose-400 mb-3">
+                <div class="p-2.5 bg-rose-500/10 rounded-xl">
+                    <i data-lucide="trash-2" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-zinc-100">Excluir Agendamento</h3>
+            </div>
+            <p id="confirm-modal-text" class="text-zinc-400 text-sm leading-relaxed mb-6">
+                Tem certeza que deseja remover este agendamento da sua agenda? Esta ação não pode ser desfeita.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 text-zinc-300 text-sm font-medium transition-colors">
+                    Voltar
+                </button>
+                <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors shadow-lg shadow-rose-600/20">
+                    Sim, Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal de Configuração da Sincronização (Firebase) -->
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-dark-900 border border-dark-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400">
+                        <i data-lucide="cloud" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white leading-tight">Sincronização Automática (Firebase)</h3>
+                        <p class="text-xs text-zinc-400">Conecte PC e celular usando o mesmo código de agenda</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSyncModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-dark-800 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label for="sync-room-key" class="block text-xs font-medium text-zinc-300">
+                        Código Privado da Agenda (Room ID)
+                    </label>
+                    <input type="text" id="sync-room-key" placeholder="Ex: minha-agenda-jr-2026"
+                        class="w-full px-3.5 py-2 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
+                    <p class="text-[11px] text-zinc-500">Use exatamente o mesmo código no computador e no celular para sincronizar o mesmo espaço na nuvem.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <label for="sync-firebase-config" class="block text-xs font-medium text-zinc-300">
+                        Configuração do Firebase (`firebaseConfig` em JSON ou objeto JS)
+                    </label>
+                    <textarea id="sync-firebase-config" rows="6" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://SEU-PROJETO-default-rtdb.firebaseio.com","projectId":"..."}'
+                        class="w-full p-3 bg-dark-950 border border-dark-700 rounded-xl text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-brand-500 resize-y"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800">
+                <button type="button" onclick="disableCloudSync()"
+                    class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-rose-500/20 border border-dark-700 hover:border-rose-500/30 text-xs font-medium text-zinc-300 hover:text-rose-300 transition-colors">
+                    Desativar Nuvem
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeSyncModal()"
+                        class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-xs font-medium text-zinc-300 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="saveAndConnectSync()"
+                        class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-semibold text-white shadow-lg shadow-brand-600/25 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Salvar e Sincronizar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabeçalho Superior -->
+    <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
+                    <i data-lucide="calendar-days" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-semibold text-base sm:text-lg tracking-tight text-white leading-tight">Minha Agenda</h1>
+                    <p id="header-today-label" class="text-xs text-zinc-400">Controle interno de atendimentos</p>
+                </div>
+            </div>
+
+            <!-- Contadores Rápidos e Backup -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden md:flex items-center gap-2 bg-dark-950 border border-dark-800 px-3 py-1.5 rounded-xl text-xs">
+                    <span class="text-zinc-400">Hoje:</span>
+                    <span id="stat-today" class="font-bold text-brand-400">0</span>
+                    <span class="text-dark-700 mx-1">|</span>
+                    <span class="text-zinc-400">Próximos:</span>
+                    <span id="stat-upcoming" class="font-bold text-emerald-400">0</span>
+                    <span class="text-dark-700 mx-1">|</span>
+                    <span class="text-zinc-400">Total Salvo:</span>
+                    <span id="stat-total-saved" class="font-bold text-zinc-200">0</span>
+                </div>
+
+                <!-- Botão / Status de Sincronização na Nuvem -->
+                <button type="button" id="sync-status-btn" onclick="openSyncModal()" title="Configurar sincronização automática com Firebase"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors">
+                    <i data-lucide="cloud-off" id="sync-status-icon" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span id="sync-status-text" class="hidden sm:inline">Local</span>
+                </button>
+
+                <!-- Botões de Backup -->
+                <button onclick="exportBackup()" title="Exportar backup dos agendamentos e anotações (.json)"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span class="hidden sm:inline">Exportar</span>
+                </button>
+                <label title="Importar arquivo de backup (.json)"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span class="hidden sm:inline">Importar</span>
+                    <input type="file" id="import-backup-input" accept=".json" class="hidden" onchange="importBackup(event)">
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal: Layout em 2 Colunas no Desktop -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- ========================================================== -->
+            <!-- COLUNA ESQUERDA: FORMULÁRIO RÁPIDO (NOVO / EDITAR CLIENTE)  -->
+            <!-- ========================================================== -->
+            <aside class="lg:col-span-5 lg:sticky lg:top-24">
+                <div id="form-card" class="bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-xl transition-all">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <div id="form-icon-box" class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h2 id="form-title" class="text-lg font-bold text-white leading-tight">Novo Agendamento</h2>
+                                <p id="form-subtitle" class="text-xs text-zinc-400">Cadastre um cliente na sua agenda</p>
+                            </div>
+                        </div>
+                        <button type="button" id="cancel-edit-btn" onclick="cancelEdit()" class="hidden text-xs text-zinc-400 hover:text-white bg-dark-800 hover:bg-dark-700 px-2.5 py-1.5 rounded-lg transition-colors">
+                            Cancelar edição
+                        </button>
+                    </div>
+
+                    <form id="appointment-form" class="space-y-4" novalidate>
+                        <input type="hidden" id="edit-id" value="">
+
+                        <!-- Linha Data e Hora -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Data -->
+                            <div class="space-y-1.5">
+                                <label for="input-date" class="block text-xs font-medium text-zinc-300">
+                                    Data <span class="text-rose-400">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="date" id="input-date" required
+                                        class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                                </div>
+                            </div>
+
+                            <!-- Hora -->
+                            <div class="space-y-1.5">
+                                <label for="input-time" class="block text-xs font-medium text-zinc-300">
+                                    Hora <span class="text-rose-400">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="time" id="input-time" required
+                                        class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Atalhos Rápidos de Horário -->
+                        <div class="space-y-1.5">
+                            <span class="block text-[11px] text-zinc-500">Sugestões rápidas (ou digite qualquer hora acima):</span>
+                            <div id="quick-time-chips" class="flex flex-wrap gap-1.5">
+                                <!-- Gerado via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Alerta de Conflito em Tempo Real -->
+                        <div id="conflict-warning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2.5">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-400"></i>
+                            <span id="conflict-warning-text">Já existe um cliente agendado neste dia e horário.</span>
+                        </div>
+
+                        <!-- Nome do Cliente -->
+                        <div class="space-y-1.5">
+                            <label for="input-name" class="block text-xs font-medium text-zinc-300">
+                                Nome do Cliente <span class="text-rose-400">*</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                                    <i data-lucide="user" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" id="input-name" placeholder="Ex: Maria Oliveira" required
+                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                            </div>
+                        </div>
+
+                        <!-- Celular -->
+                        <div class="space-y-1.5">
+                            <label for="input-phone" class="block text-xs font-medium text-zinc-300">
+                                Celular / WhatsApp <span class="text-rose-400">*</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                                    <i data-lucide="phone" class="w-4 h-4"></i>
+                                </div>
+                                <input type="tel" id="input-phone" placeholder="(11) 99999-9999" maxlength="15" required
+                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                            </div>
+                        </div>
+
+                        <!-- Valor da Tattoo (Opcional) -->
+                        <div class="space-y-1.5">
+                            <label for="input-price" class="flex items-center justify-between text-xs font-medium text-zinc-300">
+                                <span>Valor da Tattoo (R$)</span>
+                                <span class="text-[11px] font-normal text-zinc-500">Opcional</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400">
+                                    <i data-lucide="banknote" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" inputmode="numeric" id="input-price" placeholder="R$ 0,00" maxlength="18"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                            </div>
+                        </div>
+
+                        <!-- Observação / Anotação do Cliente (Opcional) -->
+                        <div class="space-y-1.5">
+                            <label for="input-notes" class="flex items-center justify-between text-xs font-medium text-zinc-300">
+                                <span>Observação / Detalhes da Tattoo</span>
+                                <span class="text-[11px] font-normal text-zinc-500">Opcional</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute top-3 left-3.5 pointer-events-none text-zinc-500">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                </div>
+                                <textarea id="input-notes" rows="2" placeholder="Ex: Antebraço, 12cm, fineline, sinal R$ 100 pago..."
+                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors resize-y"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Botão Salvar -->
+                        <div class="pt-2">
+                            <button type="submit" id="submit-btn"
+                                class="w-full py-3 px-5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                                <span id="submit-btn-text">Salvar na Agenda</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- ========================================================== -->
+            <!-- COLUNA DIREITA: VISUALIZAÇÃO E GESTÃO DA AGENDA            -->
+            <!-- ========================================================== -->
+            <section class="lg:col-span-7 space-y-5">
+
+                <!-- Barra de Filtros e Busca -->
+                <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                    <!-- Filtros Rápidos por Período e Aba Anotações -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5 bg-dark-950 p-1 rounded-xl border border-dark-800">
+                            <button type="button" data-filter="today" onclick="setFilterMode('today')"
+                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm">
+                                Hoje
+                            </button>
+                            <button type="button" data-filter="tomorrow" onclick="setFilterMode('tomorrow')"
+                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                                Amanhã
+                            </button>
+                            <button type="button" data-filter="upcoming" onclick="setFilterMode('upcoming')"
+                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                                Próximos
+                            </button>
+                            <button type="button" data-filter="concluded" onclick="setFilterMode('concluded')"
+                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                                Concluídos
+                            </button>
+                            <button type="button" data-filter="all" onclick="setFilterMode('all')"
+                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                                Todos
+                            </button>
+                            <button type="button" data-filter="notes" onclick="setFilterMode('notes')"
+                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5">
+                                <i data-lucide="notebook-pen" class="w-3.5 h-3.5 text-brand-400"></i>
+                                <span>Anotações</span>
+                                <span id="notes-tab-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Filtro de Data Específica -->
+                        <div id="specific-date-wrapper" class="flex items-center gap-2">
+                            <input type="date" id="filter-specific-date" title="Filtrar por dia específico"
+                                class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-brand-500">
+                        </div>
+                    </div>
+
+                    <!-- Barra de Busca por Nome, Celular ou Observação -->
+                    <div id="search-wrapper" class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </div>
+                        <input type="text" id="search-input" placeholder="Buscar por nome, celular ou observação..."
+                            class="w-full pl-10 pr-9 py-2.5 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
+                        <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-300">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- VISÃO 1: AGENDA DE CLIENTES (PADRÃO)                       -->
+                <!-- ========================================================== -->
+                <div id="agenda-view-section" class="space-y-5">
+                    <!-- Resumo Financeiro do Período Filtrado + Acumulado Geral -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-3.5 flex items-center justify-between shadow-md">
+                            <div>
+                                <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Total Filtrado</p>
+                                <p id="finance-total" class="text-base font-bold text-white mt-0.5">R$ 0,00</p>
+                            </div>
+                            <div class="w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 shrink-0">
+                                <i data-lucide="wallet" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-3.5 flex items-center justify-between shadow-md">
+                            <div>
+                                <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Confirmados / Concluídos</p>
+                                <p id="finance-confirmed" class="text-base font-bold text-emerald-400 mt-0.5">R$ 0,00</p>
+                            </div>
+                            <div class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i data-lucide="badge-check" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-3.5 flex items-center justify-between shadow-md">
+                            <div>
+                                <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Pendentes</p>
+                                <p id="finance-pending" class="text-base font-bold text-amber-400 mt-0.5">R$ 0,00</p>
+                            </div>
+                            <div class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                                <i data-lucide="hourglass" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-900 border border-emerald-500/25 rounded-2xl p-3.5 flex items-center justify-between shadow-md" title="Soma permanente de todos os atendimentos concluídos (todos os dias)">
+                            <div>
+                                <p class="text-[11px] font-medium text-emerald-400 uppercase tracking-wider">Concluídos Geral</p>
+                                <p id="finance-all-concluded" class="text-base font-bold text-emerald-300 mt-0.5">R$ 0,00</p>
+                            </div>
+                            <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0">
+                                <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Título da Lista Ativa -->
+                    <div class="flex items-center justify-between px-1">
+                        <h3 id="list-heading" class="text-sm font-semibold text-zinc-300 flex items-center gap-2">
+                            <span>Agendamentos de Hoje</span>
+                            <span id="list-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0</span>
+                        </h3>
+                        <span class="text-[11px] text-zinc-500 hidden sm:inline">Clique no status para alternar</span>
+                    </div>
+
+                    <!-- Lista de Cards de Agendamentos -->
+                    <div id="appointments-container" class="space-y-3">
+                        <!-- Renderizado dinamicamente via JS -->
+                    </div>
+                </div>
+
+                <!-- ========================================================== -->
+                <!-- VISÃO 2: ABA DE ANOTAÇÕES & OBSERVAÇÕES GERAIS             -->
+                <!-- ========================================================== -->
+                <div id="notes-view-section" class="hidden space-y-5">
+                    <!-- Bloco de Notas Rápido (Salvo automaticamente) -->
+                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
+                                    <i data-lucide="sticky-note" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-bold text-white leading-tight">Bloco de Anotações Rápidas</h3>
+                                    <p class="text-xs text-zinc-400">Lembretes gerais, materiais para comprar, ideias de flash ou recados</p>
+                                </div>
+                            </div>
+                            <span id="scratchpad-saved-status" class="text-[11px] text-emerald-400 flex items-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                <span>Salvo</span>
+                            </span>
+                        </div>
+
+                        <textarea id="general-scratchpad" rows="4"
+                            placeholder="Escreva aqui suas anotações livres... Tudo fica salvo automaticamente neste navegador."
+                            class="w-full p-3.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors resize-y leading-relaxed"></textarea>
+                    </div>
+
+                    <!-- Lembretes / Lembretes Fixados -->
+                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-zinc-200 flex items-center gap-2">
+                                <i data-lucide="pin" class="w-4 h-4 text-amber-400"></i>
+                                <span>Notas e Lembretes Fixados</span>
+                                <span id="pinned-notes-count" class="px-2 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0</span>
+                            </h3>
+                        </div>
+
+                        <form id="quick-note-form" class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="quick-note-input" placeholder="Adicionar novo lembrete ou anotação..."
+                                class="flex-1 px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
+                            <button type="submit"
+                                class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Adicionar Nota</span>
+                            </button>
+                        </form>
+
+                        <div id="pinned-notes-list" class="space-y-2.5">
+                            <!-- Renderizado dinamicamente via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Resumo de Observações dos Clientes Agendados -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between px-1">
+                            <h3 class="text-sm font-semibold text-zinc-300 flex items-center gap-2">
+                                <i data-lucide="message-square-text" class="w-4 h-4 text-brand-400"></i>
+                                <span>Observações dos Clientes Agendados</span>
+                                <span id="client-notes-count" class="px-2 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0</span>
+                            </h3>
+                        </div>
+                        <div id="client-notes-list" class="space-y-2.5">
+                            <!-- Renderizado dinamicamente via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Rodapé Discreto -->
+    <footer class="border-t border-dark-900 py-5 text-center text-xs text-zinc-500 mt-8">
+        <p>Agenda Pessoal &bull; Histórico, valores e anotações salvos permanentemente neste navegador</p>
+    </footer>
+
+    <!-- ========================================================== -->
+    <!-- LÓGICA JAVASCRIPT                                          -->
+    <!-- ========================================================== -->
+    <script>
+        const STORAGE_KEY = 'pro_agenda_clients_v1';
+        const BACKUP_STORAGE_KEY = 'pro_agenda_clients_safe_copy_v1';
+        const SCRATCHPAD_STORAGE_KEY = 'pro_agenda_scratchpad_v1';
+        const PINNED_NOTES_STORAGE_KEY = 'pro_agenda_pinned_notes_v1';
+        const QUICK_TIMES = ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30', '18:00'];
+
+        // Status possíveis e suas aparências
+        const STATUS_CONFIG = {
+            pendente: {
+                label: 'Pendente',
+                next: 'confirmado',
+                classes: 'bg-amber-500/10 text-amber-400 border-amber-500/25 hover:bg-amber-500/20',
+                icon: 'clock'
+            },
+            confirmado: {
+                label: 'Confirmado',
+                next: 'concluido',
+                classes: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20',
+                icon: 'check-circle-2'
+            },
+            concluido: {
+                label: 'Concluído',
+                next: 'pendente',
+                classes: 'bg-sky-500/15 text-sky-300 border-sky-500/30 hover:bg-sky-500/25',
+                icon: 'check-check'
+            }
+        };
+
+        // Estado global da aplicação
+        let state = {
+            appointments: [],
+            pinnedNotes: [],
+            scratchpadText: '',
+            filterMode: 'today', // 'today' | 'tomorrow' | 'upcoming' | 'concluded' | 'all' | 'specific' | 'notes'
+            specificDate: '',
+            searchQuery: '',
+            editingId: null,
+            pendingDeleteId: null
+        };
+
+        // --- INICIALIZAÇÃO ---
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                loadAppointments();
+                loadNotesData();
+                initDefaultFormValues();
+                renderQuickTimeChips();
+                setupEventListeners();
+                updateHeaderDateLabel();
+                renderAll();
+                initCloudSync(false);
+            } catch (err) {
+                console.error('Erro ao iniciar agenda:', err);
+                showToast('Erro ao carregar dados salvos.', 'error');
+            }
+        });
+
+        // --- NORMALIZAÇÃO SEGURA DO VALOR ---
+        function normalizePriceValue(rawPrice) {
+            if (typeof rawPrice === 'number' && !Number.isNaN(rawPrice)) {
+                return Math.max(0, Number(rawPrice.toFixed(2)));
+            }
+            if (!rawPrice) return 0;
+            const str = String(rawPrice).trim();
+            if (/^\d+(\.\d+)?$/.test(str)) {
+                return Math.max(0, Number(parseFloat(str).toFixed(2)));
+            }
+            return parseCurrencyToNumber(str);
+        }
+
+        function sanitizeAppointmentRecord(item) {
+            if (!item || typeof item !== 'object') return null;
+            const safePrice = normalizePriceValue(item.price);
+            return {
+                ...item,
+                id: String(item.id || Date.now()),
+                date: String(item.date || ''),
+                time: String(item.time || ''),
+                name: String(item.name || '').trim(),
+                phone: String(item.phone || '').trim(),
+                price: safePrice,
+                notes: String(item.notes || '').trim(),
+                status: item.status || 'pendente',
+                createdAt: item.createdAt || new Date().toISOString()
+            };
+        }
+
+        // --- PERSISTÊNCIA (LOCALSTORAGE COM CÓPIA DE SEGURANÇA AUTOMÁTICA) ---
+        function loadAppointments() {
+            const rawPrimary = localStorage.getItem(STORAGE_KEY);
+            const rawBackup = localStorage.getItem(BACKUP_STORAGE_KEY);
+
+            let parsed = [];
+            if (rawPrimary) {
+                try {
+                    const data = JSON.parse(rawPrimary);
+                    if (Array.isArray(data)) parsed = data;
+                } catch (e) {
+                    console.warn('Falha ao ler chave principal, tentando cópia de segurança.');
+                }
+            }
+
+            if (parsed.length === 0 && rawBackup) {
+                try {
+                    const backupData = JSON.parse(rawBackup);
+                    if (Array.isArray(backupData) && backupData.length > 0) {
+                        parsed = backupData;
+                    }
+                } catch (e) {
+                    console.warn('Falha ao ler cópia de segurança.');
+                }
+            }
+
+            state.appointments = parsed
+                .map(sanitizeAppointmentRecord)
+                .filter(item => item && item.date && item.time && item.name);
+
+            if (state.appointments.length > 0) {
+                saveAppointments();
+            }
+        }
+
+        function saveAppointments() {
+            const sanitizedList = state.appointments
+                .map(sanitizeAppointmentRecord)
+                .filter(Boolean);
+            state.appointments = sanitizedList;
+
+            const serialized = JSON.stringify(sanitizedList);
+            localStorage.setItem(STORAGE_KEY, serialized);
+            localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+            updateStats();
+            updateNotesTabBadge();
+            pushStateToCloud();
+        }
+
+        // --- PERSISTÊNCIA DAS ANOTAÇÕES ---
+        function loadNotesData() {
+            const savedScratchpad = localStorage.getItem(SCRATCHPAD_STORAGE_KEY);
+            if (savedScratchpad !== null) {
+                state.scratchpadText = savedScratchpad;
+                document.getElementById('general-scratchpad').value = savedScratchpad;
+            }
+
+            const savedPinned = localStorage.getItem(PINNED_NOTES_STORAGE_KEY);
+            if (savedPinned) {
+                try {
+                    const parsed = JSON.parse(savedPinned);
+                    if (Array.isArray(parsed)) {
+                        state.pinnedNotes = parsed;
+                    }
+                } catch (e) {
+                    console.warn('Erro ao carregar notas fixadas.');
+                }
+            }
+        }
+
+        function savePinnedNotes() {
+            localStorage.setItem(PINNED_NOTES_STORAGE_KEY, JSON.stringify(state.pinnedNotes));
+            updateNotesTabBadge();
+            pushStateToCloud();
+        }
+
+        function updateNotesTabBadge() {
+            const clientWithNotesCount = state.appointments.filter(a => a.notes && a.notes.trim().length > 0).length;
+            const totalNotesCount = state.pinnedNotes.length + clientWithNotesCount;
+            const badge = document.getElementById('notes-tab-badge');
+            if (totalNotesCount > 0) {
+                badge.textContent = totalNotesCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // --- UTILITÁRIOS DE DATA ---
+        function getDateOffsetISO(daysOffset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateBR(isoDate) {
+            if (!isoDate) return '';
+            const [year, month, day] = isoDate.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        function getDayOfWeekName(isoDate) {
+            if (!isoDate) return '';
+            const [year, month, day] = isoDate.split('-').map(Number);
+            const dateObj = new Date(year, month - 1, day);
+            const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+            return days[dateObj.getDay()];
+        }
+
+        function updateHeaderDateLabel() {
+            const todayISO = getDateOffsetISO(0);
+            const dayName = getDayOfWeekName(todayISO);
+            document.getElementById('header-today-label').textContent = `${dayName}, ${formatDateBR(todayISO)}`;
+        }
+
+        function initDefaultFormValues() {
+            const todayISO = getDateOffsetISO(0);
+            document.getElementById('input-date').value = todayISO;
+        }
+
+        // --- MÁSCARA DE CELULAR (XX) XXXXX-XXXX ---
+        function applyPhoneMask(value) {
+            let digits = value.replace(/\D/g, '');
+            if (digits.length > 11) digits = digits.slice(0, 11);
+
+            if (digits.length > 7) {
+                return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+            } else if (digits.length > 2) {
+                return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+            } else if (digits.length > 0) {
+                return `(${digits}`;
+            }
+            return '';
+        }
+
+        // --- FORMATAÇÃO DE MOEDA (R$ 0,00) ---
+        function applyCurrencyMask(value) {
+            const digits = String(value).replace(/\D/g, '');
+            if (!digits) return '';
+            const numericValue = parseInt(digits, 10) / 100;
+            if (numericValue === 0) return '';
+            return formatCurrencyBRL(numericValue);
+        }
+
+        function parseCurrencyToNumber(formattedValue) {
+            if (typeof formattedValue === 'number' && !Number.isNaN(formattedValue)) {
+                return Number(formattedValue.toFixed(2));
+            }
+            if (!formattedValue) return 0;
+            const digits = String(formattedValue).replace(/\D/g, '');
+            if (!digits) return 0;
+            return Number((parseInt(digits, 10) / 100).toFixed(2));
+        }
+
+        function formatCurrencyBRL(amount) {
+            const num = Number(amount) || 0;
+            return num.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        // --- CHIPS DE HORÁRIO RÁPIDO ---
+        function renderQuickTimeChips() {
+            const container = document.getElementById('quick-time-chips');
+            container.innerHTML = QUICK_TIMES.map(time => `
+                <button type="button" onclick="selectQuickTime('${time}')"
+                    class="px-2.5 py-1 rounded-lg bg-dark-950 hover:bg-dark-800 border border-dark-800 hover:border-dark-600 text-xs text-zinc-300 transition-colors">
+                    ${time}
+                </button>
+            `).join('');
+        }
+
+        function selectQuickTime(time) {
+            const timeInput = document.getElementById('input-time');
+            timeInput.value = time;
+            checkScheduleConflict();
+        }
+
+        // --- VERIFICAÇÃO DE CONFLITO DE HORÁRIO ---
+        function checkScheduleConflict() {
+            const dateVal = document.getElementById('input-date').value;
+            const timeVal = document.getElementById('input-time').value;
+            const warningBox = document.getElementById('conflict-warning');
+            const warningText = document.getElementById('conflict-warning-text');
+
+            if (!dateVal || !timeVal) {
+                warningBox.classList.add('hidden');
+                return null;
+            }
+
+            const conflict = state.appointments.find(app =>
+                app.date === dateVal &&
+                app.time === timeVal &&
+                app.id !== state.editingId
+            );
+
+            if (conflict) {
+                warningText.textContent = `Atenção: "${conflict.name}" já está marcado(a) em ${formatDateBR(dateVal)} às ${timeVal}.`;
+                warningBox.classList.remove('hidden');
+                return conflict;
+            } else {
+                warningBox.classList.add('hidden');
+                return null;
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        function setupEventListeners() {
+            // Máscara telefone
+            document.getElementById('input-phone').addEventListener('input', (e) => {
+                e.target.value = applyPhoneMask(e.target.value);
+            });
+
+            // Máscara valor da tattoo (R$)
+            document.getElementById('input-price').addEventListener('input', (e) => {
+                e.target.value = applyCurrencyMask(e.target.value);
+            });
+
+            // Verificação de conflito ao alterar data ou hora
+            document.getElementById('input-date').addEventListener('change', checkScheduleConflict);
+            document.getElementById('input-time').addEventListener('input', checkScheduleConflict);
+
+            // Envio do formulário de agendamento
+            document.getElementById('appointment-form').addEventListener('submit', handleFormSubmit);
+
+            // Seletor de data específica na barra de filtros
+            document.getElementById('filter-specific-date').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    state.specificDate = e.target.value;
+                    setFilterMode('specific');
+                }
+            });
+
+            // Busca em tempo real
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                const clearBtn = document.getElementById('clear-search-btn');
+                if (state.searchQuery) {
+                    clearBtn.classList.remove('hidden');
+                    if (state.filterMode === 'notes') {
+                        setFilterMode('all');
+                        return;
+                    }
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+                renderAppointmentsList();
+            });
+
+            // Bloco de anotações livres (salvamento automático ao digitar)
+            let scratchpadTimeout = null;
+            document.getElementById('general-scratchpad').addEventListener('input', (e) => {
+                state.scratchpadText = e.target.value;
+                const statusEl = document.getElementById('scratchpad-saved-status');
+                statusEl.innerHTML = `<span class="text-zinc-400">Salvando...</span>`;
+
+                clearTimeout(scratchpadTimeout);
+                scratchpadTimeout = setTimeout(() => {
+                    localStorage.setItem(SCRATCHPAD_STORAGE_KEY, state.scratchpadText);
+                    pushStateToCloud();
+                    statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Salvo</span>`;
+                    lucide.createIcons();
+                }, 300);
+            });
+
+            // Formulário de nova nota fixada
+            document.getElementById('quick-note-form').addEventListener('submit', handleAddPinnedNote);
+
+            // Modal de exclusão
+            document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+            document.getElementById('modal-confirm-btn').addEventListener('click', confirmDelete);
+        }
+
+        // --- NOTAS FIXADAS (ABA ANOTAÇÕES) ---
+        function handleAddPinnedNote(e) {
+            e.preventDefault();
+            const input = document.getElementById('quick-note-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('Digite o texto da anotação.', 'warning');
+                input.focus();
+                return;
+            }
+
+            state.pinnedNotes.unshift({
+                id: Date.now().toString() + Math.random().toString(36).slice(2, 5),
+                text,
+                createdAt: new Date().toISOString()
+            });
+
+            input.value = '';
+            savePinnedNotes();
+            renderNotesView();
+            showToast('Anotação adicionada!', 'success');
+        }
+
+        function deletePinnedNote(id) {
+            state.pinnedNotes = state.pinnedNotes.filter(note => note.id !== id);
+            savePinnedNotes();
+            renderNotesView();
+            showToast('Anotação removida.', 'info');
+        }
+
+        function renderNotesView() {
+            const pinnedListEl = document.getElementById('pinned-notes-list');
+            const pinnedCountEl = document.getElementById('pinned-notes-count');
+            const clientNotesListEl = document.getElementById('client-notes-list');
+            const clientNotesCountEl = document.getElementById('client-notes-count');
+
+            // 1. Renderiza Notas Fixadas
+            pinnedCountEl.textContent = state.pinnedNotes.length;
+            if (state.pinnedNotes.length === 0) {
+                pinnedListEl.innerHTML = `
+                    <div class="p-5 rounded-xl bg-dark-950/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">
+                        Nenhuma nota fixada ainda. Use o campo acima para salvar lembretes rápidos.
+                    </div>
+                `;
+            } else {
+                pinnedListEl.innerHTML = state.pinnedNotes.map(note => {
+                    const dateObj = new Date(note.createdAt);
+                    const dateLabel = Number.isNaN(dateObj.getTime())
+                        ? ''
+                        : dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+                    return `
+                        <div class="bg-dark-950 border border-dark-800 rounded-xl p-3.5 flex items-start justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                                <p class="text-sm text-zinc-200 whitespace-pre-line break-words">${escapeHTML(note.text)}</p>
+                                ${dateLabel ? `<p class="text-[11px] text-zinc-500">Criado em ${dateLabel}</p>` : ''}
+                            </div>
+                            <button type="button" onclick="deletePinnedNote('${note.id}')"
+                                class="p-1.5 rounded-lg bg-dark-900 hover:bg-rose-500/20 border border-dark-800 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-colors shrink-0"
+                                title="Excluir nota">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 2. Renderiza Observações vinculadas aos Clientes
+            const clientsWithNotes = state.appointments
+                .filter(app => app.notes && app.notes.trim().length > 0)
+                .sort((a, b) => {
+                    if (a.date !== b.date) return b.date.localeCompare(a.date);
+                    return b.time.localeCompare(a.time);
+                });
+
+            clientNotesCountEl.textContent = clientsWithNotes.length;
+
+            if (clientsWithNotes.length === 0) {
+                clientNotesListEl.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-dark-900/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">
+                        Nenhuma observação cadastrada nos agendamentos de clientes ainda. Preencha o campo "Observação / Detalhes da Tattoo" ao agendar um cliente.
+                    </div>
+                `;
+            } else {
+                clientNotesListEl.innerHTML = clientsWithNotes.map(app => {
+                    const statusKey = app.status || 'pendente';
+                    const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.pendente;
+                    const numericPrice = normalizePriceValue(app.price);
+                    const hasPrice = numericPrice > 0;
+
+                    return `
+                        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1.5 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-semibold text-sm text-white">${escapeHTML(app.name)}</span>
+                                    <span class="text-xs text-brand-400 font-medium">${formatDateBR(app.date)} às ${escapeHTML(app.time)}</span>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${statusInfo.classes}">
+                                        ${statusInfo.label}
+                                    </span>
+                                    ${hasPrice ? `<span class="text-[11px] font-semibold text-emerald-400">${formatCurrencyBRL(numericPrice)}</span>` : ''}
+                                </div>
+                                <p class="text-xs sm:text-sm text-zinc-300 bg-dark-950 border border-dark-800/80 rounded-xl px-3 py-2 whitespace-pre-line break-words">
+                                    ${escapeHTML(app.notes)}
+                                </p>
+                            </div>
+                            <button type="button" onclick="startEdit('${app.id}')"
+                                class="self-end sm:self-center px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5 shrink-0"
+                                title="Editar cliente e observação">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span>Editar</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- SALVAR OU ATUALIZAR AGENDAMENTO ---
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const dateInput = document.getElementById('input-date');
+            const timeInput = document.getElementById('input-time');
+            const nameInput = document.getElementById('input-name');
+            const phoneInput = document.getElementById('input-phone');
+            const priceInput = document.getElementById('input-price');
+            const notesInput = document.getElementById('input-notes');
+
+            const date = dateInput.value;
+            const time = timeInput.value;
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const phoneDigits = phone.replace(/\D/g, '');
+            const parsedPrice = parseCurrencyToNumber(priceInput.value);
+            const notes = notesInput.value.trim();
+
+            if (!date) {
+                showToast('Selecione a data do atendimento.', 'error');
+                dateInput.focus();
+                return;
+            }
+
+            if (!time) {
+                showToast('Informe o horário do atendimento.', 'error');
+                timeInput.focus();
+                return;
+            }
+
+            if (name.length < 2) {
+                showToast('Informe o nome do cliente.', 'error');
+                nameInput.focus();
+                return;
+            }
+
+            if (phoneDigits.length < 10) {
+                showToast('Informe um celular válido com DDD.', 'error');
+                phoneInput.focus();
+                return;
+            }
+
+            const conflict = checkScheduleConflict();
+            if (conflict) {
+                showToast(`Horário ocupado por ${conflict.name}. Escolha outro horário.`, 'error');
+                timeInput.focus();
+                return;
+            }
+
+            if (state.editingId) {
+                const index = state.appointments.findIndex(app => app.id === state.editingId);
+                if (index !== -1) {
+                    const existing = state.appointments[index];
+                    const finalPrice = priceInput.value.trim() === '' ? 0 : parsedPrice;
+
+                    state.appointments[index] = {
+                        ...existing,
+                        date,
+                        time,
+                        name,
+                        phone,
+                        price: finalPrice,
+                        notes,
+                        updatedAt: new Date().toISOString()
+                    };
+                    showToast('Agendamento atualizado com sucesso!', 'success');
+                }
+                cancelEdit();
+            } else {
+                const newAppointment = {
+                    id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+                    date,
+                    time,
+                    name,
+                    phone,
+                    price: parsedPrice,
+                    notes,
+                    status: 'pendente',
+                    createdAt: new Date().toISOString()
+                };
+                state.appointments.push(newAppointment);
+                showToast(`${name} agendado(a) para ${formatDateBR(date)} às ${time}!`, 'success');
+
+                nameInput.value = '';
+                phoneInput.value = '';
+                priceInput.value = '';
+                notesInput.value = '';
+                timeInput.value = '';
+                document.getElementById('conflict-warning').classList.add('hidden');
+            }
+
+            saveAppointments();
+
+            if (state.filterMode === 'notes') {
+                renderAll();
+                return;
+            }
+
+            if (state.filterMode === 'today' && date !== getDateOffsetISO(0)) {
+                if (date === getDateOffsetISO(1)) {
+                    setFilterMode('tomorrow');
+                } else {
+                    state.specificDate = date;
+                    document.getElementById('filter-specific-date').value = date;
+                    setFilterMode('specific');
+                }
+            } else {
+                renderAll();
+            }
+        }
+
+        // --- EDITAR AGENDAMENTO ---
+        function startEdit(id) {
+            const app = state.appointments.find(item => item.id === id);
+            if (!app) return;
+
+            const savedPrice = normalizePriceValue(app.price);
+
+            state.editingId = id;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('input-date').value = app.date;
+            document.getElementById('input-time').value = app.time;
+            document.getElementById('input-name').value = app.name;
+            document.getElementById('input-phone').value = app.phone;
+            document.getElementById('input-price').value = savedPrice > 0 ? formatCurrencyBRL(savedPrice) : '';
+            document.getElementById('input-notes').value = app.notes || '';
+
+            const formCard = document.getElementById('form-card');
+            formCard.classList.remove('border-dark-800');
+            formCard.classList.add('border-brand-500/60', 'ring-1', 'ring-brand-500/30');
+
+            document.getElementById('form-title').textContent = 'Editar Agendamento';
+            document.getElementById('form-subtitle').textContent = `Alterando horário de ${app.name}`;
+            document.getElementById('submit-btn-text').textContent = 'Salvar Alterações';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            checkScheduleConflict();
+
+            formCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            document.getElementById('input-name').focus();
+        }
+
+        function cancelEdit() {
+            state.editingId = null;
+            document.getElementById('edit-id').value = '';
+            document.getElementById('appointment-form').reset();
+            initDefaultFormValues();
+
+            const formCard = document.getElementById('form-card');
+            formCard.classList.add('border-dark-800');
+            formCard.classList.remove('border-brand-500/60', 'ring-1', 'ring-brand-500/30');
+
+            document.getElementById('form-title').textContent = 'Novo Agendamento';
+            document.getElementById('form-subtitle').textContent = 'Cadastre um cliente na sua agenda';
+            document.getElementById('submit-btn-text').textContent = 'Salvar na Agenda';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('conflict-warning').classList.add('hidden');
+        }
+
+        // --- ALTERNAR STATUS RÁPIDO (PRESERVANDO INTEGRALMENTE TODOS OS CAMPOS E O VALOR) ---
+        function cycleStatus(id) {
+            const index = state.appointments.findIndex(app => app.id === id);
+            if (index === -1) return;
+
+            const currentRecord = state.appointments[index];
+            const currentStatus = currentRecord.status || 'pendente';
+            const nextStatus = STATUS_CONFIG[currentStatus]?.next || 'confirmado';
+            const preservedPrice = normalizePriceValue(currentRecord.price);
+
+            state.appointments[index] = {
+                ...currentRecord,
+                price: preservedPrice,
+                status: nextStatus,
+                concludedAt: nextStatus === 'concluido' ? new Date().toISOString() : currentRecord.concludedAt
+            };
+
+            saveAppointments();
+            renderAll();
+        }
+
+        // --- EXCLUIR AGENDAMENTO ---
+        function requestDelete(id) {
+            const app = state.appointments.find(item => item.id === id);
+            if (!app) return;
+
+            state.pendingDeleteId = id;
+            document.getElementById('confirm-modal-text').textContent =
+                `Deseja realmente excluir o agendamento de "${app.name}" no dia ${formatDateBR(app.date)} às ${app.time}?`;
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            state.pendingDeleteId = null;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmDelete() {
+            if (!state.pendingDeleteId) return;
+
+            if (state.editingId === state.pendingDeleteId) {
+                cancelEdit();
+            }
+
+            state.appointments = state.appointments.filter(app => app.id !== state.pendingDeleteId);
+            saveAppointments();
+            closeConfirmModal();
+            renderAll();
+            checkScheduleConflict();
+            showToast('Agendamento excluído.', 'info');
+        }
+
+        // --- FILTROS E ALTERNÂNCIA ENTRE AGENDA E ANOTAÇÕES ---
+        function setFilterMode(mode) {
+            state.filterMode = mode;
+
+            if (mode !== 'specific') {
+                document.getElementById('filter-specific-date').value = '';
+            }
+
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                const isNotesBtn = btn.dataset.filter === 'notes';
+                if (btn.dataset.filter === mode) {
+                    btn.className = `filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm ${isNotesBtn ? 'flex items-center gap-1.5' : ''}`;
+                } else {
+                    btn.className = `filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200 ${isNotesBtn ? 'flex items-center gap-1.5' : ''}`;
+                }
+            });
+
+            const agendaSection = document.getElementById('agenda-view-section');
+            const notesSection = document.getElementById('notes-view-section');
+            const specificDateWrapper = document.getElementById('specific-date-wrapper');
+            const searchWrapper = document.getElementById('search-wrapper');
+
+            if (mode === 'notes') {
+                agendaSection.classList.add('hidden');
+                notesSection.classList.remove('hidden');
+                specificDateWrapper.classList.add('hidden');
+                searchWrapper.classList.add('hidden');
+                renderNotesView();
+            } else {
+                notesSection.classList.add('hidden');
+                agendaSection.classList.remove('hidden');
+                specificDateWrapper.classList.remove('hidden');
+                searchWrapper.classList.remove('hidden');
+                renderAppointmentsList();
+            }
+        }
+
+        function clearSearch() {
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderAppointmentsList();
+        }
+
+        function updateStats() {
+            const todayISO = getDateOffsetISO(0);
+            const todayCount = state.appointments.filter(app => app.date === todayISO).length;
+            const upcomingCount = state.appointments.filter(app => app.date >= todayISO).length;
+            const totalSavedCount = state.appointments.length;
+
+            document.getElementById('stat-today').textContent = todayCount;
+            document.getElementById('stat-upcoming').textContent = upcomingCount;
+            document.getElementById('stat-total-saved').textContent = totalSavedCount;
+        }
+
+        function updateFinancialSummary(filteredAppointments) {
+            let totalAmount = 0;
+            let confirmedAmount = 0;
+            let pendingAmount = 0;
+            let allConcludedAmount = 0;
+
+            filteredAppointments.forEach(app => {
+                const value = normalizePriceValue(app.price);
+                totalAmount += value;
+
+                const status = app.status || 'pendente';
+                if (status === 'confirmado' || status === 'concluido') {
+                    confirmedAmount += value;
+                } else {
+                    pendingAmount += value;
+                }
+            });
+
+            state.appointments.forEach(app => {
+                if ((app.status || 'pendente') === 'concluido') {
+                    allConcludedAmount += normalizePriceValue(app.price);
+                }
+            });
+
+            document.getElementById('finance-total').textContent = formatCurrencyBRL(totalAmount);
+            document.getElementById('finance-confirmed').textContent = formatCurrencyBRL(confirmedAmount);
+            document.getElementById('finance-pending').textContent = formatCurrencyBRL(pendingAmount);
+            document.getElementById('finance-all-concluded').textContent = formatCurrencyBRL(allConcludedAmount);
+        }
+
+        function renderAll() {
+            updateStats();
+            updateNotesTabBadge();
+            if (state.filterMode === 'notes') {
+                renderNotesView();
+            } else {
+                renderAppointmentsList();
+            }
+            lucide.createIcons();
+        }
+
+        function renderAppointmentsList() {
+            const container = document.getElementById('appointments-container');
+            const headingEl = document.querySelector('#list-heading span:first-child');
+            const countBadge = document.getElementById('list-count-badge');
+
+            const todayISO = getDateOffsetISO(0);
+            const tomorrowISO = getDateOffsetISO(1);
+
+            let filtered = [...state.appointments];
+
+            if (state.searchQuery) {
+                headingEl.textContent = `Resultados da busca`;
+                filtered = filtered.filter(app =>
+                    app.name.toLowerCase().includes(state.searchQuery) ||
+                    app.phone.replace(/\D/g, '').includes(state.searchQuery.replace(/\D/g, '')) ||
+                    app.phone.includes(state.searchQuery) ||
+                    (app.notes && app.notes.toLowerCase().includes(state.searchQuery))
+                );
+            } else {
+                switch (state.filterMode) {
+                    case 'today':
+                        headingEl.textContent = `Agenda de Hoje (${formatDateBR(todayISO)})`;
+                        filtered = filtered.filter(app => app.date === todayISO);
+                        break;
+                    case 'tomorrow':
+                        headingEl.textContent = `Agenda de Amanhã (${formatDateBR(tomorrowISO)})`;
+                        filtered = filtered.filter(app => app.date === tomorrowISO);
+                        break;
+                    case 'upcoming':
+                        headingEl.textContent = `Próximos Agendamentos`;
+                        filtered = filtered.filter(app => app.date >= todayISO);
+                        break;
+                    case 'concluded':
+                        headingEl.textContent = `Histórico de Concluídos (Todos os Dias)`;
+                        filtered = filtered.filter(app => (app.status || 'pendente') === 'concluido');
+                        break;
+                    case 'specific':
+                        headingEl.textContent = `Dia ${formatDateBR(state.specificDate)} (${getDayOfWeekName(state.specificDate)})`;
+                        filtered = filtered.filter(app => app.date === state.specificDate);
+                        break;
+                    case 'all':
+                    default:
+                        headingEl.textContent = `Todos os Agendamentos (Histórico Completo)`;
+                        break;
+                }
+            }
+
+            if (state.filterMode === 'concluded' || state.filterMode === 'all') {
+                filtered.sort((a, b) => {
+                    if (a.date !== b.date) return b.date.localeCompare(a.date);
+                    return b.time.localeCompare(a.time);
+                });
+            } else {
+                filtered.sort((a, b) => {
+                    if (a.date !== b.date) return a.date.localeCompare(b.date);
+                    return a.time.localeCompare(b.time);
+                });
+            }
+
+            countBadge.textContent = filtered.length;
+            updateFinancialSummary(filtered);
+
+            if (filtered.length === 0) {
+                const emptyTip = state.filterMode === 'today' && state.appointments.length > 0
+                    ? `Você tem ${state.appointments.length} agendamento(s) salvo(s) em outras datas. Clique em "Concluídos" ou "Todos" acima para ver o histórico completo.`
+                    : `Use o formulário ao lado para adicionar um novo horário na sua agenda.`;
+
+                container.innerHTML = `
+                    <div class="bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-10 text-center flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 rounded-2xl bg-dark-850 border border-dark-800 flex items-center justify-center text-zinc-500 mb-3">
+                            <i data-lucide="calendar-off" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-medium text-zinc-300">Nenhum cliente agendado neste período</p>
+                        <p class="text-xs text-zinc-500 mt-1 max-w-sm">
+                            ${emptyTip}
+                        </p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(app => {
+                const statusKey = app.status || 'pendente';
+                const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.pendente;
+                const formattedDate = formatDateBR(app.date);
+                const dayName = getDayOfWeekName(app.date);
+                const isToday = app.date === todayISO;
+                const isConcluded = statusKey === 'concluido';
+                const numericPrice = normalizePriceValue(app.price);
+                const hasPrice = numericPrice > 0;
+                const formattedPrice = hasPrice ? formatCurrencyBRL(numericPrice) : '';
+                const hasNotes = app.notes && app.notes.trim().length > 0;
+
+                const cleanDigits = app.phone.replace(/\D/g, '');
+                const waNumber = cleanDigits.startsWith('55') ? cleanDigits : `55${cleanDigits}`;
+                const priceNotice = hasPrice ? ` Valor combinado: ${formattedPrice}.` : '';
+                const waText = `Olá ${app.name}, tudo bem? Passando para confirmar sua sessão de tattoo no dia ${formattedDate} às ${app.time}!${priceNotice}`;
+                const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
+
+                return `
+                    <div class="bg-dark-900 border ${isConcluded ? 'border-emerald-500/20' : 'border-dark-800 hover:border-dark-700'} rounded-2xl p-4 sm:p-5 shadow-md transition-all">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            
+                            <!-- Bloco Esquerdo: Horário + Info do Cliente -->
+                            <div class="flex items-start sm:items-center gap-4 min-w-0">
+                                <!-- Badge de Hora em Destaque -->
+                                <div class="bg-dark-950 border border-dark-800 rounded-xl px-3.5 py-2.5 text-center shrink-0 min-w-[82px]">
+                                    <div class="text-base sm:text-lg font-bold text-brand-400 leading-none">${escapeHTML(app.time)}</div>
+                                    <div class="text-[11px] text-zinc-400 mt-1 font-medium">
+                                        ${isToday ? '<span class="text-emerald-400">Hoje</span>' : formattedDate.slice(0, 5)}
+                                    </div>
+                                </div>
+
+                                <!-- Nome, Celular, Valor, Data e Observação -->
+                                <div class="space-y-1.5 min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="font-semibold text-white text-base truncate">
+                                            ${escapeHTML(app.name)}
+                                        </h4>
+                                        <button type="button" onclick="cycleStatus('${app.id}')"
+                                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${statusInfo.classes}"
+                                            title="Clique para alterar o status">
+                                            <i data-lucide="${statusInfo.icon}" class="w-3 h-3"></i>
+                                            <span>${statusInfo.label}</span>
+                                        </button>
+                                        ${hasPrice ? `
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                                <i data-lucide="banknote" class="w-3 h-3 text-emerald-400"></i>
+                                                <span>${escapeHTML(formattedPrice)}</span>
+                                            </span>
+                                        ` : ''}
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
+                                        <span class="flex items-center gap-1.5">
+                                            <i data-lucide="phone" class="w-3.5 h-3.5 text-zinc-500"></i>
+                                            ${escapeHTML(app.phone)}
+                                        </span>
+                                        <span class="flex items-center gap-1.5">
+                                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-zinc-500"></i>
+                                            ${dayName}, ${formattedDate}
+                                        </span>
+                                    </div>
+
+                                    ${hasNotes ? `
+                                        <div class="mt-1.5 flex items-start gap-1.5 text-xs text-zinc-300 bg-dark-950/90 border border-dark-800 rounded-xl px-3 py-2">
+                                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-brand-400 shrink-0 mt-0.5"></i>
+                                            <span class="whitespace-pre-line break-words">${escapeHTML(app.notes)}</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Bloco Direito: Ações Diretas -->
+                            <div class="flex items-center gap-2 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80 w-full sm:w-auto justify-end shrink-0">
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                                    class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors flex items-center gap-1.5"
+                                    title="Enviar lembrete no WhatsApp">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>WhatsApp</span>
+                                </a>
+
+                                <button type="button" onclick="startEdit('${app.id}')"
+                                    class="p-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-300 hover:text-white transition-colors"
+                                    title="Editar agendamento">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+
+                                <button type="button" onclick="requestDelete('${app.id}')"
+                                    class="p-2 rounded-xl bg-dark-800 hover:bg-rose-500/20 border border-dark-700 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-colors"
+                                    title="Excluir agendamento">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- BACKUP: EXPORTAR E IMPORTAR JSON (INCLUINDO ANOTAÇÕES) ---
+        function exportBackup() {
+            if (state.appointments.length === 0 && state.pinnedNotes.length === 0 && !state.scratchpadText.trim()) {
+                showToast('Não há dados ou anotações para exportar.', 'warning');
+                return;
+            }
+
+            const payload = {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                appointments: state.appointments,
+                pinnedNotes: state.pinnedNotes,
+                scratchpadText: state.scratchpadText
+            };
+
+            const dataStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `backup-agenda-${getDateOffsetISO(0)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Backup completo exportado com sucesso!', 'success');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    const rawAppointments = Array.isArray(imported) ? imported : imported.appointments;
+
+                    if (!Array.isArray(rawAppointments)) {
+                        throw new Error('Formato inválido');
+                    }
+
+                    const validItems = rawAppointments
+                        .map(sanitizeAppointmentRecord)
+                        .filter(item => item && item.date && item.time && item.name && item.phone);
+
+                    const existingIds = new Set(state.appointments.map(a => a.id));
+                    let addedCount = 0;
+
+                    validItems.forEach(item => {
+                        if (!existingIds.has(item.id)) {
+                            state.appointments.push(item);
+                            addedCount++;
+                        }
+                    });
+
+                    // Importa também notas fixadas e bloco de anotações se existirem no arquivo
+                    if (!Array.isArray(imported)) {
+                        if (Array.isArray(imported.pinnedNotes)) {
+                            const existingNoteIds = new Set(state.pinnedNotes.map(n => n.id));
+                            imported.pinnedNotes.forEach(note => {
+                                if (note && note.text && !existingNoteIds.has(note.id)) {
+                                    state.pinnedNotes.push(note);
+                                }
+                            });
+                            savePinnedNotes();
+                        }
+                        if (typeof imported.scratchpadText === 'string' && imported.scratchpadText.trim() && !state.scratchpadText.trim()) {
+                            state.scratchpadText = imported.scratchpadText;
+                            document.getElementById('general-scratchpad').value = state.scratchpadText;
+                            localStorage.setItem(SCRATCHPAD_STORAGE_KEY, state.scratchpadText);
+                        }
+                    }
+
+                    saveAppointments();
+                    renderAll();
+                    showToast(`${addedCount} agendamento(s) importado(s) com sucesso!`, 'success');
+                } catch (err) {
+                    showToast('Arquivo de backup inválido ou corrompido.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- NOTIFICAÇÕES TOAST ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-dark-900 border-emerald-500/40 text-emerald-300',
+                error: 'bg-dark-900 border-rose-500/40 text-rose-300',
+                warning: 'bg-dark-900 border-amber-500/40 text-amber-300',
+                info: 'bg-dark-900 border-brand-500/40 text-zinc-200'
+            };
+
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-2xl text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+
+        // ==========================================================
+        // SINCRONIZAÇÃO AUTOMÁTICA VIA FIREBASE REALTIME DATABASE
+        // ==========================================================
+        const SYNC_CONFIG_STORAGE_KEY = 'pro_agenda_firebase_sync_v1';
+        let syncState = {
+            enabled: false,
+            roomKey: '',
+            config: null,
+            db: null,
+            refPath: '',
+            listenerAttached: false,
+            isApplyingRemote: false,
+            pushTimeout: null,
+            lastStatus: 'local' // 'local' | 'connecting' | 'synced' | 'offline' | 'error'
+        };
+
+        // Opcional: você pode preencher FIREBASE_DEFAULT_CONFIG e FIREBASE_DEFAULT_ROOM direto aqui
+        // se quiser que o app já venha pronto para todos os dispositivos sem colar na tela.
+        const FIREBASE_DEFAULT_CONFIG = null;
+        const FIREBASE_DEFAULT_ROOM = '';
+
+        function updateSyncStatusBadge(status, customLabel = '') {
+            syncState.lastStatus = status;
+            const btn = document.getElementById('sync-status-btn');
+            const icon = document.getElementById('sync-status-icon');
+            const text = document.getElementById('sync-status-text');
+            if (!btn || !icon || !text) return;
+
+            const presets = {
+                local: {
+                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors',
+                    iconName: 'cloud-off',
+                    iconCls: 'w-3.5 h-3.5 text-zinc-400',
+                    label: customLabel || 'Local'
+                },
+                connecting: {
+                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-medium text-amber-300 transition-colors',
+                    iconName: 'refresh-cw',
+                    iconCls: 'w-3.5 h-3.5 text-amber-400 animate-spin',
+                    label: customLabel || 'Conectando'
+                },
+                synced: {
+                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs font-medium text-emerald-300 transition-colors',
+                    iconName: 'cloud-check',
+                    iconCls: 'w-3.5 h-3.5 text-emerald-400',
+                    label: customLabel || 'Sincronizado'
+                },
+                offline: {
+                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-medium text-amber-300 transition-colors',
+                    iconName: 'cloud-off',
+                    iconCls: 'w-3.5 h-3.5 text-amber-400',
+                    label: customLabel || 'Offline (Cache)'
+                },
+                error: {
+                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-300 transition-colors',
+                    iconName: 'cloud-alert',
+                    iconCls: 'w-3.5 h-3.5 text-rose-400',
+                    label: customLabel || 'Erro Sync'
+                }
+            };
+
+            const cfg = presets[status] || presets.local;
+            btn.className = cfg.cls;
+            text.textContent = cfg.label;
+            icon.setAttribute('data-lucide', cfg.iconName);
+            icon.className = cfg.iconCls;
+            lucide.createIcons();
+        }
+
+        function parseFirebaseConfigInput(rawInput) {
+            if (!rawInput) return null;
+            if (typeof rawInput === 'object') return rawInput;
+            let trimmed = String(rawInput).trim();
+            if (!trimmed) return null;
+
+            // Permite colar trechos como "const firebaseConfig = { ... };" ou JSON puro
+            const match = trimmed.match(/\{[\s\S]*\}/);
+            if (match) {
+                trimmed = match[0];
+            }
+
+            try {
+                return JSON.parse(trimmed);
+            } catch (_) {
+                // Converte chaves sem aspas e aspas simples de um objeto JS simples
+                const normalized = trimmed
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"')
+                    .replace(/,\s*([}\]])/g, '$1');
+                return JSON.parse(normalized);
+            }
+        }
+
+        function sanitizeRoomKey(rawKey) {
+            return String(rawKey || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9_-]/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-|-$/g, '');
+        }
+
+        function loadFirebaseCompatSDK() {
+            return new Promise((resolve, reject) => {
+                if (window.firebase && window.firebase.database) {
+                    resolve(window.firebase);
+                    return;
+                }
+
+                const existing = document.getElementById('firebase-compat-app-sdk');
+                if (existing) {
+                    existing.addEventListener('load', () => {
+                        if (window.firebase && window.firebase.database) resolve(window.firebase);
+                        else reject(new Error('SDK do Firebase indisponível'));
+                    });
+                    existing.addEventListener('error', () => reject(new Error('Falha ao carregar Firebase SDK')));
+                    return;
+                }
+
+                const appScript = document.createElement('script');
+                appScript.id = 'firebase-compat-app-sdk';
+                appScript.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+                appScript.onload = () => {
+                    const dbScript = document.createElement('script');
+                    dbScript.id = 'firebase-compat-db-sdk';
+                    dbScript.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
+                    dbScript.onload = () => {
+                        if (window.firebase && window.firebase.database) resolve(window.firebase);
+                        else reject(new Error('Firebase Database não carregou'));
+                    };
+                    dbScript.onerror = () => reject(new Error('Falha ao carregar Firebase Database'));
+                    document.head.appendChild(dbScript);
+                };
+                appScript.onerror = () => reject(new Error('Falha ao carregar Firebase App'));
+                document.head.appendChild(appScript);
+            });
+        }
+
+        async function initCloudSync(showConnectedToast = false) {
+            let savedRaw = localStorage.getItem(SYNC_CONFIG_STORAGE_KEY);
+            let parsedSaved = null;
+            if (savedRaw) {
+                try { parsedSaved = JSON.parse(savedRaw); } catch (_) {}
+            }
+
+            const config = parsedSaved?.config || FIREBASE_DEFAULT_CONFIG;
+            const roomKey = sanitizeRoomKey(parsedSaved?.roomKey || FIREBASE_DEFAULT_ROOM);
+            const enabled = parsedSaved ? Boolean(parsedSaved.enabled) : Boolean(config && roomKey);
+
+            if (!enabled || !config || !config.databaseURL || !roomKey) {
+                syncState.enabled = false;
+                updateSyncStatusBadge('local');
+                return;
+            }
+
+            syncState.enabled = true;
+            syncState.config = config;
+            syncState.roomKey = roomKey;
+            syncState.refPath = `agendas/${roomKey}`;
+            updateSyncStatusBadge('connecting');
+
+            try {
+                const fb = await loadFirebaseCompatSDK();
+                const appName = `agenda-sync-${roomKey}`;
+                let appInstance;
+                try {
+                    appInstance = fb.app(appName);
+                } catch (_) {
+                    appInstance = fb.initializeApp(config, appName);
+                }
+
+                const db = fb.database(appInstance);
+                syncState.db = db;
+
+                const ref = db.ref(syncState.refPath);
+
+                // Monitora conexão com o Firebase
+                db.ref('.info/connected').on('value', (snap) => {
+                    const isOnline = Boolean(snap.val());
+                    if (isOnline && syncState.enabled) {
+                        updateSyncStatusBadge('synced');
+                    } else if (syncState.enabled) {
+                        updateSyncStatusBadge('offline');
+                    }
+                });
+
+                if (!syncState.listenerAttached) {
+                    syncState.listenerAttached = true;
+                    ref.on('value', (snapshot) => {
+                        applyRemoteCloudData(snapshot.val());
+                        if (syncState.enabled) {
+                            updateSyncStatusBadge('synced');
+                        }
+                    }, (err) => {
+                        console.error('Erro no listener do Firebase:', err);
+                        updateSyncStatusBadge('error');
+                    });
+                }
+
+                // Se a nuvem ainda estiver vazia e já existirem dados locais, envia o estado local inicial
+                const initialSnap = await ref.once('value');
+                if (!initialSnap.exists() && (state.appointments.length > 0 || state.pinnedNotes.length > 0 || state.scratchpadText.trim())) {
+                    pushStateToCloud(true);
+                }
+
+                updateSyncStatusBadge('synced');
+                if (showConnectedToast) {
+                    showToast(`Sincronização ativa na sala "${roomKey}"!`, 'success');
+                }
+            } catch (err) {
+                console.error('Falha ao conectar ao Firebase:', err);
+                updateSyncStatusBadge('error');
+                if (showConnectedToast) {
+                    showToast('Não foi possível conectar ao Firebase. Verifique a configuração e as regras.', 'error');
+                }
+            }
+        }
+
+        function applyRemoteCloudData(remoteData) {
+            if (!remoteData || typeof remoteData !== 'object') return;
+
+            syncState.isApplyingRemote = true;
+            try {
+                let changed = false;
+
+                if (Array.isArray(remoteData.appointments)) {
+                    const sanitizedRemoteApps = remoteData.appointments
+                        .map(sanitizeAppointmentRecord)
+                        .filter(item => item && item.date && item.time && item.name);
+
+                    const localSerialized = JSON.stringify(state.appointments);
+                    const remoteSerialized = JSON.stringify(sanitizedRemoteApps);
+                    if (localSerialized !== remoteSerialized) {
+                        state.appointments = sanitizedRemoteApps;
+                        localStorage.setItem(STORAGE_KEY, remoteSerialized);
+                        localStorage.setItem(BACKUP_STORAGE_KEY, remoteSerialized);
+                        changed = true;
+                    }
+                }
+
+                if (Array.isArray(remoteData.pinnedNotes)) {
+                    const localNotesStr = JSON.stringify(state.pinnedNotes);
+                    const remoteNotesStr = JSON.stringify(remoteData.pinnedNotes);
+                    if (localNotesStr !== remoteNotesStr) {
+                        state.pinnedNotes = remoteData.pinnedNotes;
+                        localStorage.setItem(PINNED_NOTES_STORAGE_KEY, remoteNotesStr);
+                        changed = true;
+                    }
+                }
+
+                if (typeof remoteData.scratchpadText === 'string' && remoteData.scratchpadText !== state.scratchpadText) {
+                    state.scratchpadText = remoteData.scratchpadText;
+                    localStorage.setItem(SCRATCHPAD_STORAGE_KEY, state.scratchpadText);
+                    const padEl = document.getElementById('general-scratchpad');
+                    if (padEl && document.activeElement !== padEl) {
+                        padEl.value = state.scratchpadText;
+                    }
+                    changed = true;
+                }
+
+                if (changed) {
+                    renderAll();
+                    checkScheduleConflict();
+                } else {
+                    updateStats();
+                    updateNotesTabBadge();
+                }
+            } finally {
+                syncState.isApplyingRemote = false;
+            }
+        }
+
+        function pushStateToCloud(immediate = false) {
+            if (!syncState.enabled || !syncState.db || !syncState.refPath || syncState.isApplyingRemote) {
+                return;
+            }
+
+            const doPush = () => {
+                const payload = {
+                    updatedAt: new Date().toISOString(),
+                    appointments: state.appointments,
+                    pinnedNotes: state.pinnedNotes,
+                    scratchpadText: state.scratchpadText
+                };
+
+                syncState.db.ref(syncState.refPath).set(payload)
+                    .then(() => {
+                        if (syncState.enabled) updateSyncStatusBadge('synced');
+                    })
+                    .catch((err) => {
+                        console.error('Erro ao enviar dados para o Firebase:', err);
+                        if (syncState.enabled) updateSyncStatusBadge('offline');
+                    });
+            };
+
+            if (immediate) {
+                doPush();
+                return;
+            }
+
+            clearTimeout(syncState.pushTimeout);
+            syncState.pushTimeout = setTimeout(doPush, 250);
+        }
+
+        function openSyncModal() {
+            let saved = null;
+            try {
+                saved = JSON.parse(localStorage.getItem(SYNC_CONFIG_STORAGE_KEY) || 'null');
+            } catch (_) {}
+
+            document.getElementById('sync-room-key').value = saved?.roomKey || syncState.roomKey || '';
+            const cfgObj = saved?.config || syncState.config;
+            document.getElementById('sync-firebase-config').value = cfgObj ? JSON.stringify(cfgObj, null, 2) : '';
+
+            const modal = document.getElementById('sync-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveAndConnectSync() {
+            const roomRaw = document.getElementById('sync-room-key').value;
+            const cfgRaw = document.getElementById('sync-firebase-config').value;
+
+            const roomKey = sanitizeRoomKey(roomRaw);
+            if (!roomKey) {
+                showToast('Informe um código privado da agenda (ex: minha-agenda-jr).', 'warning');
+                document.getElementById('sync-room-key').focus();
+                return;
+            }
+
+            let parsedConfig;
+            try {
+                parsedConfig = parseFirebaseConfigInput(cfgRaw);
+            } catch (_) {
+                showToast('Configuração do Firebase inválida. Cole o objeto firebaseConfig completo.', 'error');
+                document.getElementById('sync-firebase-config').focus();
+                return;
+            }
+
+            if (!parsedConfig || !parsedConfig.databaseURL) {
+                showToast('O firebaseConfig precisa conter "databaseURL" do Realtime Database.', 'error');
+                document.getElementById('sync-firebase-config').focus();
+                return;
+            }
+
+            // Se o usuário mudou de sala, desanexa listener anterior para reattach limpo
+            if (syncState.db && syncState.refPath && syncState.listenerAttached) {
+                try { syncState.db.ref(syncState.refPath).off(); } catch (_) {}
+                syncState.listenerAttached = false;
+            }
+
+            localStorage.setItem(SYNC_CONFIG_STORAGE_KEY, JSON.stringify({
+                enabled: true,
+                roomKey,
+                config: parsedConfig
+            }));
+
+            closeSyncModal();
+            await initCloudSync(true);
+        }
+
+        function disableCloudSync() {
+            if (syncState.db && syncState.refPath && syncState.listenerAttached) {
+                try { syncState.db.ref(syncState.refPath).off(); } catch (_) {}
+            }
+            syncState.enabled = false;
+            syncState.listenerAttached = false;
+
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(SYNC_CONFIG_STORAGE_KEY) || 'null'); } catch (_) {}
+            localStorage.setItem(SYNC_CONFIG_STORAGE_KEY, JSON.stringify({
+                enabled: false,
+                roomKey: saved?.roomKey || syncState.roomKey || '',
+                config: saved?.config || syncState.config || null
+            }));
+
+            updateSyncStatusBadge('local');
+            closeSyncModal();
+            showToast('Sincronização na nuvem desativada. Usando apenas armazenamento local.', 'info');
+        }
+
+        // --- SEGURANÇA XSS ---
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+                    console.warn('Falha ao registrar Service Worker:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
