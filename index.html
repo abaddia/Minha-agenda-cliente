@@ -3,21 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Agenda - Controle de Clientes</title>
-    <meta name="theme-color" content="#09090b">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Minha Agenda">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./icons/icon-192.png">
-
+    <title>Maik Rocha Tattoo - Agenda</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -30,63 +22,33 @@
                     },
                     colors: {
                         dark: {
+                            800: '#27272a',
+                            850: '#1f1f23',
+                            900: '#18181b',
                             950: '#09090b',
-                            900: '#121215',
-                            850: '#18181c',
-                            800: '#222227',
-                            700: '#2e2e35',
                         },
                         brand: {
+                            400: '#818cf8',
                             500: '#6366f1',
                             600: '#4f46e5',
-                            400: '#818cf8',
                         }
                     }
                 }
             }
-        }
+        };
     </script>
-    <style>
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #121215;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #2e2e35;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #3f3f46;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator,
-        input[type="time"]::-webkit-calendar-picker-indicator,
-        input[type="month"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            cursor: pointer;
-            opacity: 0.75;
-            transition: opacity 0.2s;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator:hover,
-        input[type="time"]::-webkit-calendar-picker-indicator:hover,
-        input[type="month"]::-webkit-calendar-picker-indicator:hover {
-            opacity: 1;
-        }
-    </style>
 </head>
 <body class="bg-dark-950 text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
 
-    <!-- Notificação Toast Customizada -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+    <!-- Container de Notificações Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
     <!-- Modal de Confirmação de Exclusão -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="bg-dark-900 border border-dark-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
-            <div class="flex items-center gap-3 text-rose-400 mb-3">
-                <div class="p-2.5 bg-rose-500/10 rounded-xl">
-                    <i data-lucide="trash-2" class="w-6 h-6"></i>
+        <div class="bg-dark-900 border border-dark-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
                 </div>
                 <h3 class="text-lg font-semibold text-zinc-100">Excluir Agendamento</h3>
             </div>
@@ -94,70 +56,12 @@
                 Tem certeza que deseja remover este agendamento da sua agenda? Esta ação não pode ser desfeita.
             </p>
             <div class="flex justify-end gap-3">
-                <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 text-zinc-300 text-sm font-medium transition-colors">
+                <button type="button" id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 text-zinc-300 text-sm font-medium transition-colors">
                     Voltar
                 </button>
-                <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors shadow-lg shadow-rose-600/20">
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors shadow-lg shadow-rose-600/20">
                     Sim, Excluir
                 </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal de Configuração da Sincronização (Firebase) -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="bg-dark-900 border border-dark-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400">
-                        <i data-lucide="cloud" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-white leading-tight">Sincronização Automática (Firebase)</h3>
-                        <p class="text-xs text-zinc-400">Conecte PC e celular usando o mesmo código de agenda</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeSyncModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-dark-800 transition-colors">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <div class="space-y-3">
-                <div class="space-y-1">
-                    <label for="sync-room-key" class="block text-xs font-medium text-zinc-300">
-                        Código Privado da Agenda (Room ID)
-                    </label>
-                    <input type="text" id="sync-room-key" placeholder="Ex: minha-agenda-cliente"
-                        class="w-full px-3.5 py-2 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
-                    <p class="text-[11px] text-zinc-500">Use exatamente o mesmo código no computador e no celular para sincronizar o mesmo espaço na nuvem.</p>
-                </div>
-
-                <div class="space-y-1">
-                    <label for="sync-firebase-config" class="block text-xs font-medium text-zinc-300">
-                        Configuração do Firebase (<code>firebaseConfig</code> em JSON ou objeto JS)
-                    </label>
-                    <textarea id="sync-firebase-config" rows="6"
-                        placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://SEU-PROJETO-default-rtdb.firebaseio.com","projectId":"..."}'
-                        class="w-full p-3 bg-dark-950 border border-dark-700 rounded-xl text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-brand-500 resize-y"></textarea>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800">
-                <button type="button" onclick="disableCloudSync()"
-                    class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-rose-500/20 border border-dark-700 hover:border-rose-500/30 text-xs font-medium text-zinc-300 hover:text-rose-300 transition-colors">
-                    Desativar Nuvem
-                </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeSyncModal()"
-                        class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-xs font-medium text-zinc-300 transition-colors">
-                        Cancelar
-                    </button>
-                    <button type="button" onclick="saveAndConnectSync()"
-                        class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-semibold text-white shadow-lg shadow-brand-600/25 transition-colors flex items-center gap-1.5">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        <span>Salvar e Sincronizar</span>
-                    </button>
-                </div>
             </div>
         </div>
     </div>
@@ -170,8 +74,8 @@
                     <i data-lucide="calendar-days" class="w-5 h-5 text-white"></i>
                 </div>
                 <div>
-                    <h1 class="font-semibold text-base sm:text-lg tracking-tight text-white leading-tight">Minha Agenda</h1>
-                    <p id="header-today-label" class="text-xs text-zinc-400">Carregando...</p>
+                    <h1 class="font-semibold text-base sm:text-lg tracking-tight text-white leading-tight">Maik Rocha Tattoo</h1>
+                    <p id="header-today-label" class="text-xs text-zinc-400">Agenda</p>
                 </div>
             </div>
 
@@ -183,20 +87,10 @@
                     <span class="text-dark-700 mx-1">|</span>
                     <span class="text-zinc-400">Próximos:</span>
                     <span id="stat-upcoming" class="font-bold text-emerald-400">0</span>
-                    <span class="text-dark-700 mx-1">|</span>
-                    <span class="text-zinc-400">Total Salvo:</span>
-                    <span id="stat-total-saved" class="font-bold text-zinc-200">0</span>
                 </div>
 
-                <!-- Botão / Status de Sincronização na Nuvem -->
-                <button type="button" id="sync-status-btn" onclick="openSyncModal()" title="Configurar sincronização automática com Firebase"
-                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors">
-                    <i data-lucide="cloud-off" id="sync-status-icon" class="w-3.5 h-3.5 text-zinc-400"></i>
-                    <span id="sync-status-text" class="hidden sm:inline">Local</span>
-                </button>
-
                 <!-- Botões de Backup -->
-                <button onclick="exportBackup()" title="Exportar backup completo (.json)"
+                <button type="button" onclick="exportBackup()" title="Exportar backup dos agendamentos (.json)"
                     class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
                     <span class="hidden sm:inline">Exportar</span>
@@ -209,52 +103,36 @@
                 </label>
             </div>
         </div>
-    </header>
 
-    <!-- ========================================================== -->
-    <!-- BARRA DE NAVEGAÇÃO PRINCIPAL POR SEÇÕES                    -->
-    <!-- ========================================================== -->
-    <nav class="border-b border-dark-800/80 bg-dark-950/90 backdrop-blur-sm sticky top-16 z-20">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 overflow-x-auto">
-            <div class="flex items-center gap-1.5 bg-dark-900 p-1 rounded-xl border border-dark-800 w-full sm:w-auto">
-                <button type="button" data-section="agenda" onclick="setMainSection('agenda')"
-                    class="main-nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-md shadow-brand-600/20">
-                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+        <!-- Barra de Abas Principais -->
+        <nav aria-label="Navegação principal" class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+            <div class="grid grid-cols-3 gap-1.5 bg-dark-950 p-1 rounded-xl border border-dark-800">
+                <button type="button" data-main-tab="agenda" onclick="switchMainTab('agenda')"
+                    class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-dark-800 text-white shadow-sm">
+                    <i data-lucide="calendar" class="w-4 h-4 text-brand-400"></i>
                     <span>Agenda</span>
                 </button>
-                <button type="button" data-section="clientes" onclick="setMainSection('clientes')"
-                    class="main-nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                <button type="button" data-main-tab="clientes" onclick="switchMainTab('clientes')"
+                    class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
                     <i data-lucide="users" class="w-4 h-4"></i>
                     <span>Clientes</span>
-                    <span id="nav-clients-badge" class="px-1.5 py-0.2 text-[10px] rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0</span>
                 </button>
-                <button type="button" data-section="financeiro" onclick="setMainSection('financeiro')"
-                    class="main-nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                    <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+                <button type="button" data-main-tab="financeiro" onclick="switchMainTab('financeiro')"
+                    class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
                     <span>Financeiro</span>
                 </button>
-                <button type="button" data-section="ajustes" onclick="setMainSection('ajustes')"
-                    class="main-nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-                    <span>Ajustes</span>
-                </button>
             </div>
-
-            <!-- Resumo discreto no desktop quando fora da aba Financeiro -->
-            <div class="hidden lg:flex items-center gap-2 text-xs text-zinc-400">
-                <span>Faturamento Concluído:</span>
-                <span id="nav-quick-concluded" class="font-semibold text-emerald-400">R$ 0,00</span>
-            </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
     <!-- Conteúdo Principal -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-        <!-- ============================================================== -->
-        <!-- SEÇÃO 1: AGENDA (LIMPA, SEM POLUIÇÃO FINANCEIRA NO TOPO)        -->
-        <!-- ============================================================== -->
-        <div id="section-agenda" class="main-section grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- ========================================================== -->
+        <!-- ABA 1: AGENDA (SOMENTE AGENDAMENTOS DO DIA / FILTROS)      -->
+        <!-- ========================================================== -->
+        <div id="tab-agenda" class="main-tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
             <!-- COLUNA ESQUERDA: FORMULÁRIO RÁPIDO (NOVO / EDITAR CLIENTE) -->
             <aside class="lg:col-span-5 lg:sticky lg:top-32">
@@ -269,8 +147,7 @@
                                 <p id="form-subtitle" class="text-xs text-zinc-400">Cadastre um cliente na sua agenda</p>
                             </div>
                         </div>
-                        <button type="button" id="cancel-edit-btn" onclick="cancelEdit()"
-                            class="hidden text-xs text-zinc-400 hover:text-white bg-dark-800 hover:bg-dark-700 px-2.5 py-1.5 rounded-lg transition-colors">
+                        <button type="button" id="cancel-edit-btn" onclick="cancelEdit()" class="hidden text-xs text-zinc-400 hover:text-white bg-dark-800 hover:bg-dark-700 px-2.5 py-1.5 rounded-lg transition-colors">
                             Cancelar edição
                         </button>
                     </div>
@@ -297,14 +174,9 @@
                             </div>
                         </div>
 
-                        <!-- Atalhos Rápidos de Horário (Configuráveis em Ajustes) -->
+                        <!-- Atalhos Rápidos de Horário -->
                         <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="block text-[11px] text-zinc-500">Seus horários rápidos:</span>
-                                <button type="button" onclick="setMainSection('ajustes')" class="text-[11px] text-brand-400 hover:text-brand-300 transition-colors">
-                                    Editar horários
-                                </button>
-                            </div>
+                            <span class="block text-[11px] text-zinc-500">Sugestões rápidas (ou digite qualquer hora acima):</span>
                             <div id="quick-time-chips" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
@@ -323,9 +195,8 @@
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                                     <i data-lucide="user" class="w-4 h-4"></i>
                                 </div>
-                                <input type="text" id="input-name" list="saved-clients-datalist" placeholder="Ex: Maria Oliveira" required
+                                <input type="text" id="input-name" placeholder="Ex: Maria Oliveira" required
                                     class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
-                                <datalist id="saved-clients-datalist"></datalist>
                             </div>
                         </div>
 
@@ -343,50 +214,54 @@
                             </div>
                         </div>
 
-                        <!-- Valores: Total da Tattoo e Sinal Pago -->
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="space-y-1.5">
-                                <label for="input-price" class="flex items-center justify-between text-xs font-medium text-zinc-300">
-                                    <span>Valor Total</span>
-                                    <span class="text-[10px] font-normal text-zinc-500">Opcional</span>
-                                </label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-400">
-                                        <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
-                                    </div>
-                                    <input type="text" inputmode="numeric" id="input-price" placeholder="R$ 0,00" maxlength="18"
-                                        class="w-full pl-9 pr-3 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
-                                </div>
-                            </div>
-
-                            <div class="space-y-1.5">
-                                <label for="input-deposit" class="flex items-center justify-between text-xs font-medium text-zinc-300">
-                                    <span>Sinal Pago</span>
-                                    <span class="text-[10px] font-normal text-zinc-500">Opcional</span>
-                                </label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-sky-400">
-                                        <i data-lucide="coins" class="w-3.5 h-3.5"></i>
-                                    </div>
-                                    <input type="text" inputmode="numeric" id="input-deposit" placeholder="R$ 0,00" maxlength="18"
-                                        class="w-full pl-9 pr-3 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Observação / Anotação do Cliente -->
+                        <!-- Valor da Tattoo -->
                         <div class="space-y-1.5">
-                            <label for="input-notes" class="flex items-center justify-between text-xs font-medium text-zinc-300">
-                                <span>Observação / Detalhes da Tattoo</span>
+                            <label for="input-price" class="flex items-center justify-between text-xs font-medium text-zinc-300">
+                                <span>Valor da Tattoo (R$)</span>
                                 <span class="text-[11px] font-normal text-zinc-500">Opcional</span>
                             </label>
                             <div class="relative">
-                                <div class="absolute top-3 left-3.5 pointer-events-none text-zinc-500">
-                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400">
+                                    <i data-lucide="banknote" class="w-4 h-4"></i>
                                 </div>
-                                <textarea id="input-notes" rows="2" placeholder="Ex: Antebraço, 12cm, fineline..."
-                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors resize-y"></textarea>
+                                <input type="text" inputmode="numeric" id="input-price" placeholder="R$ 0,00" maxlength="18"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
                             </div>
+                        </div>
+
+                        <!-- Sinal Pago -->
+                        <div class="p-3 rounded-xl bg-dark-950 border border-dark-800 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-7 h-7 rounded-lg bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
+                                        <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <label for="input-deposit-paid" class="text-xs font-medium text-zinc-200 cursor-pointer block">Sinal Pago</label>
+                                        <span class="text-[11px] text-zinc-500">Informe o valor do sinal recebido</span>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="input-deposit-paid"
+                                    class="w-4 h-4 rounded border-dark-700 bg-dark-900 text-violet-500 focus:ring-violet-500 cursor-pointer">
+                            </div>
+
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-violet-400">
+                                    <i data-lucide="coins" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" inputmode="numeric" id="input-deposit-amount" placeholder="Valor do Sinal (R$ 0,00)" maxlength="18"
+                                    class="w-full pl-10 pr-4 py-2 bg-dark-900 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-colors">
+                            </div>
+                        </div>
+
+                        <!-- Observações / Estilo da Tattoo -->
+                        <div class="space-y-1.5">
+                            <label for="input-notes" class="flex items-center justify-between text-xs font-medium text-zinc-300">
+                                <span>Ideia / Local do Corpo</span>
+                                <span class="text-[11px] font-normal text-zinc-500">Opcional</span>
+                            </label>
+                            <input type="text" id="input-notes" placeholder="Ex: Fineline antebraço, 12cm"
+                                class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
                         </div>
 
                         <!-- Botão Salvar -->
@@ -401,7 +276,7 @@
                 </div>
             </aside>
 
-            <!-- COLUNA DIREITA: VISUALIZAÇÃO LIMPA DOS HORÁRIOS -->
+            <!-- COLUNA DIREITA: VISUALIZAÇÃO E GESTÃO DA AGENDA -->
             <section class="lg:col-span-7 space-y-5">
 
                 <!-- Barra de Filtros e Busca -->
@@ -420,9 +295,9 @@
                                 class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                                 Próximos
                             </button>
-                            <button type="button" data-filter="concluded" onclick="setFilterMode('concluded')"
+                            <button type="button" data-filter="sinal_pago" onclick="setFilterMode('sinal_pago')"
                                 class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                                Concluídos
+                                Sinal Pago
                             </button>
                             <button type="button" data-filter="all" onclick="setFilterMode('all')"
                                 class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
@@ -430,22 +305,20 @@
                             </button>
                         </div>
 
-                        <!-- Filtro de Data Específica -->
-                        <div id="specific-date-wrapper" class="flex items-center gap-2">
+                        <div class="flex items-center gap-2">
                             <input type="date" id="filter-specific-date" title="Filtrar por dia específico"
                                 class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-brand-500">
                         </div>
                     </div>
 
-                    <!-- Barra de Busca -->
-                    <div id="search-wrapper" class="relative">
+                    <!-- Barra de Busca por Nome ou Celular -->
+                    <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </div>
-                        <input type="text" id="search-input" placeholder="Buscar por nome, celular ou observação..."
+                        <input type="text" id="search-input" placeholder="Buscar cliente por nome ou celular..."
                             class="w-full pl-10 pr-9 py-2.5 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
-                        <button type="button" id="clear-search-btn" onclick="clearSearch()"
-                            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-300">
+                        <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-300">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -460,562 +333,250 @@
                     <span class="text-[11px] text-zinc-500 hidden sm:inline">Clique no status para alternar</span>
                 </div>
 
-                <!-- Lista de Cards de Agendamentos (Foco nos horários e atendimento) -->
+                <!-- Lista de Cards de Agendamentos -->
                 <div id="appointments-container" class="space-y-3"></div>
             </section>
         </div>
 
-        <!-- ============================================================== -->
-        <!-- SEÇÃO 2: CLIENTES & ANOTAÇÕES                                  -->
-        <!-- ============================================================== -->
-        <div id="section-clientes" class="main-section hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-                <!-- Coluna Esquerda (7 cols): Diretório de Clientes -->
-                <div class="lg:col-span-7 space-y-4">
-                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
-                                    <i data-lucide="users" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <h2 class="text-base font-bold text-white leading-tight">Meus Clientes</h2>
-                                    <p class="text-xs text-zinc-400">Histórico de sessões, contatos e reagendamento rápido</p>
-                                </div>
-                            </div>
-                            <span id="clients-directory-count" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-dark-800 text-zinc-200 border border-dark-700">0 clientes</span>
-                        </div>
-
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-                                <i data-lucide="search" class="w-4 h-4"></i>
-                            </div>
-                            <input type="text" id="clients-search-input" placeholder="Buscar cliente por nome, telefone ou tattoo..."
-                                class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
-                        </div>
-                    </div>
-
-                    <div id="clients-directory-list" class="space-y-3"></div>
+        <!-- ========================================================== -->
+        <!-- ABA 2: CLIENTES                                            -->
+        <!-- ========================================================== -->
+        <section id="tab-clientes" class="main-tab-panel hidden space-y-5">
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Clientes Cadastrados</h2>
+                    <p class="text-xs text-zinc-400">Histórico reunido a partir dos seus agendamentos</p>
                 </div>
-
-                <!-- Coluna Direita (5 cols): Bloco de Notas & Lembretes -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
-                                    <i data-lucide="sticky-note" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <h3 class="text-sm font-bold text-white leading-tight">Bloco de Anotações Rápidas</h3>
-                                    <p class="text-[11px] text-zinc-400">Materiais, ideias de flash e recados do estúdio</p>
-                                </div>
-                            </div>
-                            <span id="scratchpad-saved-status" class="text-[11px] text-emerald-400 flex items-center gap-1">
-                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                                <span>Salvo</span>
-                            </span>
-                        </div>
-
-                        <textarea id="general-scratchpad" rows="4" placeholder="Escreva aqui suas anotações livres... Tudo fica salvo automaticamente e sincronizado."
-                            class="w-full p-3.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors resize-y leading-relaxed"></textarea>
+                <div class="relative w-full sm:w-72">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                        <i data-lucide="search" class="w-4 h-4"></i>
                     </div>
-
-                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-semibold text-zinc-200 flex items-center gap-2">
-                                <i data-lucide="pin" class="w-4 h-4 text-amber-400"></i>
-                                <span>Lembretes Fixados</span>
-                                <span id="pinned-notes-count" class="px-2 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0</span>
-                            </h3>
-                        </div>
-
-                        <form id="quick-note-form" class="flex gap-2">
-                            <input type="text" id="quick-note-input" placeholder="Novo lembrete..."
-                                class="flex-1 px-3.5 py-2 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
-                            <button type="submit"
-                                class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1 shrink-0">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                <span>Salvar</span>
-                            </button>
-                        </form>
-
-                        <div id="pinned-notes-list" class="space-y-2.5"></div>
-                    </div>
+                    <input type="text" id="clients-search-input" placeholder="Filtrar cliente..."
+                        class="w-full pl-10 pr-4 py-2 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
                 </div>
             </div>
-        </div>
 
-        <!-- ============================================================== -->
-        <!-- SEÇÃO 3: FINANCEIRO DEDICADO                                   -->
-        <!-- ============================================================== -->
-        <div id="section-financeiro" class="main-section hidden space-y-6">
+            <div id="clients-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
 
-            <!-- Cabeçalho e Filtro de Período Financeiro -->
-            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-                        <i data-lucide="wallet" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Controle Financeiro</h2>
-                        <p class="text-xs text-zinc-400">Faturamento, sinais recebidos, saldos a receber e histórico por período</p>
-                    </div>
+        <!-- ========================================================== -->
+        <!-- ABA 3: FINANCEIRO (SEPARADA DA AGENDA)                     -->
+        <!-- ========================================================== -->
+        <section id="tab-financeiro" class="main-tab-panel hidden space-y-6">
+            <!-- Barra de Filtro do Financeiro -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Financeiro do Estúdio</h2>
+                    <p class="text-xs text-zinc-400">Controle separado de entradas do dia, do mês e repasse fixo de 30% do estúdio</p>
                 </div>
-
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="flex items-center gap-1 bg-dark-950 p-1 rounded-xl border border-dark-800">
                         <button type="button" data-fin-period="month" onclick="setFinancePeriod('month')"
-                            class="fin-period-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm">
-                            Por Mês
+                            class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white">
+                            Mês
                         </button>
                         <button type="button" data-fin-period="today" onclick="setFinancePeriod('today')"
-                            class="fin-period-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                             Hoje
                         </button>
                         <button type="button" data-fin-period="all" onclick="setFinancePeriod('all')"
-                            class="fin-period-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                            Tudo
+                            class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            Geral
                         </button>
                     </div>
-                    <input type="month" id="finance-month-picker"
-                        class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-emerald-500">
+                    <input type="month" id="finance-month-picker" title="Selecionar mês de referência"
+                        class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-brand-500">
                 </div>
             </div>
 
-            <!-- Cards de Métricas Financeiras -->
+            <!-- Cards de Totais (Dia, Mês, 30% Estúdio, 70% Líquido) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Card 1: Total que entrou no dia -->
                 <div class="bg-dark-900 border border-emerald-500/25 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
-                        <p class="text-[11px] font-medium text-emerald-400 uppercase tracking-wider">Concluídos no Período</p>
-                        <p id="fin-card-concluded" class="text-xl font-bold text-emerald-300 mt-1">R$ 0,00</p>
-                        <p id="fin-card-concluded-sub" class="text-[11px] text-zinc-500 mt-0.5">0 sessões concluídas</p>
+                        <p class="text-[11px] font-medium text-emerald-400 uppercase tracking-wider">Total que Entrou no Dia</p>
+                        <p id="fin-card-day-total" class="text-xl font-bold text-emerald-300 mt-1">R$ 0,00</p>
+                        <p id="fin-card-day-sub" class="text-[11px] text-zinc-500 mt-0.5">0 tatuagens no dia</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0">
-                        <i data-lucide="badge-check" class="w-5 h-5"></i>
-                    </div>
-                </div>
-
-                <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex items-center justify-between shadow-md">
-                    <div>
-                        <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Previsto (Agendados)</p>
-                        <p id="fin-card-scheduled" class="text-xl font-bold text-white mt-1">R$ 0,00</p>
-                        <p id="fin-card-scheduled-sub" class="text-[11px] text-zinc-500 mt-0.5">Confirmados + Pendentes</p>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 shrink-0">
                         <i data-lucide="calendar-check" class="w-5 h-5"></i>
                     </div>
                 </div>
 
+                <!-- Card 2: Total no mês -->
                 <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
-                        <p class="text-[11px] font-medium text-sky-400 uppercase tracking-wider">Sinais Recebidos</p>
-                        <p id="fin-card-deposits" class="text-xl font-bold text-sky-300 mt-1">R$ 0,00</p>
-                        <p id="fin-card-remaining-sub" class="text-[11px] text-zinc-500 mt-0.5">Restante a receber: R$ 0,00</p>
+                        <p class="text-[11px] font-medium text-brand-400 uppercase tracking-wider">Total no Mês</p>
+                        <p id="fin-card-month-total" class="text-xl font-bold text-white mt-1">R$ 0,00</p>
+                        <p id="fin-card-month-sub" class="text-[11px] text-zinc-500 mt-0.5">0 tatuagens no mês</p>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
-                        <i data-lucide="coins" class="w-5 h-5"></i>
+                    <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 shrink-0">
+                        <i data-lucide="badge-check" class="w-5 h-5"></i>
                     </div>
                 </div>
 
+                <!-- Card 3: 30% Estúdio (do Mês) -->
                 <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
-                        <p class="text-[11px] font-medium text-amber-400 uppercase tracking-wider">Acumulado Geral</p>
-                        <p id="fin-card-all-time" class="text-xl font-bold text-amber-300 mt-1">R$ 0,00</p>
-                        <p class="text-[11px] text-zinc-500 mt-0.5">Todos os concluídos salvos</p>
+                        <p class="text-[11px] font-medium text-amber-400 uppercase tracking-wider">30% Estúdio (Mês)</p>
+                        <p id="fin-card-studio-month" class="text-xl font-bold text-amber-300 mt-1">R$ 0,00</p>
+                        <p id="fin-card-studio-day-sub" class="text-[11px] text-zinc-500 mt-0.5">No dia: R$ 0,00</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                        <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+                        <i data-lucide="percent" class="w-5 h-5"></i>
                     </div>
                 </div>
-            </div>
 
-            <!-- Calculadora de Repasse / Estúdio (Opcional e Útil) -->
-            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 shrink-0">
-                        <i data-lucide="percent" class="w-4 h-4"></i>
-                    </div>
+                <!-- Card 4: Seu Líquido 70% (do Mês) -->
+                <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
-                        <h3 class="text-sm font-semibold text-white">Simulador Rápido de Repasse / Porcentagem</h3>
-                        <p class="text-xs text-zinc-400">Calcula automaticamente sobre os concluídos do período selecionado</p>
+                        <p class="text-[11px] font-medium text-sky-400 uppercase tracking-wider">Líquido 70% (Mês)</p>
+                        <p id="fin-card-net-month" class="text-xl font-bold text-sky-300 mt-1">R$ 0,00</p>
+                        <p id="fin-card-net-day-sub" class="text-[11px] text-zinc-500 mt-0.5">No dia: R$ 0,00</p>
                     </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="flex items-center gap-2 bg-dark-950 border border-dark-700 rounded-xl px-3 py-1.5">
-                        <label for="studio-split-percent" class="text-xs text-zinc-400">Taxa (%):</label>
-                        <input type="number" id="studio-split-percent" min="0" max="100" step="1" value="30"
-                            class="w-14 bg-transparent text-sm font-bold text-white focus:outline-none text-right">
-                    </div>
-                    <div class="text-xs bg-dark-950 border border-dark-800 rounded-xl px-3.5 py-2 flex items-center gap-3">
-                        <span>Taxa: <strong id="split-fee-value" class="text-rose-400">R$ 0,00</strong></span>
-                        <span class="text-dark-700">|</span>
-                        <span>Líquido: <strong id="split-net-value" class="text-emerald-400">R$ 0,00</strong></span>
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
                     </div>
                 </div>
             </div>
 
-            <!-- Extrato Detalhado das Sessões no Período -->
+            <!-- Extrato Detalhado por Tatuagem -->
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 id="finance-table-heading" class="text-sm font-semibold text-zinc-200">Extrato de Sessões</h3>
+                    <h3 id="finance-table-heading" class="text-sm font-semibold text-zinc-200">Extrato do Mês</h3>
                     <span id="finance-table-count" class="px-2.5 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0 lançamentos</span>
                 </div>
                 <div id="finance-ledger-list" class="space-y-2.5"></div>
             </div>
-        </div>
-
-        <!-- ============================================================== -->
-        <!-- SEÇÃO 4: AJUSTES (MEUS HORÁRIOS RÁPIDOS + NUVEM + BACKUP)      -->
-        <!-- ============================================================== -->
-        <div id="section-ajustes" class="main-section hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-                <!-- Coluna Esquerda (7 cols): Personalização dos Horários de Atendimento -->
-                <div class="lg:col-span-7 bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-xl space-y-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 shrink-0">
-                                <i data-lucide="clock" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Meus Horários de Atendimento</h2>
-                                <p class="text-xs text-zinc-400">Personalize os botões de horário rápido que aparecem ao agendar um cliente</p>
-                            </div>
-                        </div>
-                        <button type="button" onclick="resetDefaultHours()"
-                            class="px-3 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors">
-                            Restaurar Padrão
-                        </button>
-                    </div>
-
-                    <!-- Adicionar Novo Horário -->
-                    <form id="add-custom-hour-form" class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-4 rounded-xl bg-dark-950 border border-dark-800">
-                        <div class="flex-1 min-w-[140px]">
-                            <label for="new-custom-hour" class="block text-[11px] font-medium text-zinc-400 mb-1">Adicionar horário na grade</label>
-                            <input type="time" id="new-custom-hour" required
-                                class="w-full px-3.5 py-2 bg-dark-900 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500">
-                        </div>
-                        <button type="submit"
-                            class="w-full sm:w-auto sm:self-end px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Adicionar Horário</span>
-                        </button>
-                    </form>
-
-                    <!-- Lista de Horários Ativos -->
-                    <div class="space-y-2">
-                        <p class="text-xs font-medium text-zinc-400">Horários ativos no formulário (clique no X para remover):</p>
-                        <div id="custom-hours-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
-                    </div>
-                </div>
-
-                <!-- Coluna Direita (5 cols): Sincronização e Dados -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-xl space-y-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-                                <i data-lucide="cloud" class="w-4 h-4"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-base font-bold text-white leading-tight">Sincronização PC & Celular</h3>
-                                <p class="text-xs text-zinc-400">Firebase Realtime Database em tempo real</p>
-                            </div>
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-dark-950 border border-dark-800 space-y-1.5 text-xs">
-                            <div class="flex items-center justify-between">
-                                <span class="text-zinc-400">Status atual:</span>
-                                <span id="settings-sync-status-label" class="font-semibold text-zinc-200">Armazenamento Local</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-zinc-400">Sala conectada:</span>
-                                <span id="settings-sync-room-label" class="font-mono text-brand-400">—</span>
-                            </div>
-                        </div>
-
-                        <button type="button" onclick="openSyncModal()"
-                            class="w-full py-2.5 px-4 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-2">
-                            <i data-lucide="settings" class="w-4 h-4 text-brand-400"></i>
-                            <span>Configurar / Alterar Sala Firebase</span>
-                        </button>
-                    </div>
-
-                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-xl space-y-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 shrink-0">
-                                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-base font-bold text-white leading-tight">Cópia de Segurança (.json)</h3>
-                                <p class="text-xs text-zinc-400">Exporte ou restaure agendamentos, notas e horários</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <button type="button" onclick="exportBackup()"
-                                class="py-2.5 px-3 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-semibold text-zinc-200 transition-colors flex items-center justify-center gap-1.5">
-                                <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
-                                <span>Exportar Backup</span>
-                            </button>
-                            <label
-                                class="py-2.5 px-3 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-semibold text-zinc-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i data-lucide="upload" class="w-4 h-4 text-brand-400"></i>
-                                <span>Importar Backup</span>
-                                <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </section>
 
     </main>
 
-    <!-- Rodapé Discreto -->
-    <footer class="border-t border-dark-900 py-5 text-center text-xs text-zinc-500 mt-8">
-        <p>Minha Agenda • Agenda, Clientes, Financeiro e Horários organizados em um só lugar</p>
-    </footer>
-
-    <!-- ========================================================== -->
-    <!-- LÓGICA JAVASCRIPT                                          -->
-    <!-- ========================================================== -->
     <script>
-        const STORAGE_KEY = 'pro_agenda_clients_v1';
-        const BACKUP_STORAGE_KEY = 'pro_agenda_clients_safe_copy_v1';
-        const SCRATCHPAD_STORAGE_KEY = 'pro_agenda_scratchpad_v1';
-        const PINNED_NOTES_STORAGE_KEY = 'pro_agenda_pinned_notes_v1';
-        const CUSTOM_HOURS_STORAGE_KEY = 'pro_agenda_custom_hours_v1';
-        const SPLIT_PERCENT_STORAGE_KEY = 'pro_agenda_split_percent_v1';
-        const DEFAULT_QUICK_TIMES = ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30', '18:00'];
+        const STORAGE_KEY = 'maik_rocha_tattoo_agenda_v1';
+
+        const QUICK_TIMES = [
+            '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'
+        ];
 
         const STATUS_CONFIG = {
             pendente: {
                 label: 'Pendente',
-                next: 'confirmado',
-                classes: 'bg-amber-500/10 text-amber-400 border-amber-500/25 hover:bg-amber-500/20',
-                icon: 'clock'
+                icon: 'clock',
+                classes: 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25',
+                cardAccent: 'border-l-4 border-l-amber-500/80',
+                timeBoxClasses: 'border-amber-500/30 bg-amber-500/5',
+                timeTextClasses: 'text-amber-300',
+                next: 'confirmado'
+            },
+            sinal_pago: {
+                label: 'Sinal Pago',
+                icon: 'badge-dollar-sign',
+                classes: 'bg-violet-500/15 text-violet-300 border-violet-500/30 hover:bg-violet-500/25',
+                cardAccent: 'border-l-4 border-l-violet-500/80',
+                timeBoxClasses: 'border-violet-500/30 bg-violet-500/5',
+                timeTextClasses: 'text-violet-300',
+                next: 'confirmado'
             },
             confirmado: {
                 label: 'Confirmado',
-                next: 'concluido',
-                classes: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/20',
-                icon: 'check-circle-2'
+                icon: 'check-circle-2',
+                classes: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25',
+                cardAccent: 'border-l-4 border-l-emerald-500/80',
+                timeBoxClasses: 'border-emerald-500/30 bg-emerald-500/5',
+                timeTextClasses: 'text-emerald-300',
+                next: 'concluido'
             },
             concluido: {
                 label: 'Concluído',
-                next: 'pendente',
+                icon: 'badge-check',
                 classes: 'bg-sky-500/15 text-sky-300 border-sky-500/30 hover:bg-sky-500/25',
-                icon: 'check-check'
+                cardAccent: 'border-l-4 border-l-sky-500/80',
+                timeBoxClasses: 'border-sky-500/30 bg-sky-500/5',
+                timeTextClasses: 'text-sky-300',
+                next: 'pendente'
             }
         };
 
         let state = {
-            activeSection: 'agenda', // 'agenda' | 'clientes' | 'financeiro' | 'ajustes'
             appointments: [],
-            pinnedNotes: [],
-            scratchpadText: '',
-            quickTimes: [...DEFAULT_QUICK_TIMES],
-            filterMode: 'today', // 'today' | 'tomorrow' | 'upcoming' | 'concluded' | 'all' | 'specific'
+            activeTab: 'agenda',
+            clientsSearch: '',
+            filterMode: 'today',
             specificDate: '',
             searchQuery: '',
-            clientsSearchQuery: '',
-            financePeriod: 'month', // 'month' | 'today' | 'all'
-            financeMonth: '', // 'YYYY-MM'
-            splitPercent: 30,
             editingId: null,
-            pendingDeleteId: null
+            pendingDeleteId: null,
+            financePeriod: 'month',
+            financeMonth: ''
         };
 
         // --- INICIALIZAÇÃO ---
         document.addEventListener('DOMContentLoaded', () => {
             try {
                 loadAppointments();
-                loadNotesData();
-                loadSettingsData();
                 initDefaultFormValues();
                 renderQuickTimeChips();
                 setupEventListeners();
                 updateHeaderDateLabel();
                 renderAll();
-                initCloudSync(false);
             } catch (err) {
                 console.error('Erro ao iniciar agenda:', err);
                 showToast('Erro ao carregar dados salvos.', 'error');
             }
         });
 
-        // --- NAVEGAÇÃO ENTRE SEÇÕES PRINCIPAIS ---
-        function setMainSection(sectionName) {
-            state.activeSection = sectionName;
-
-            document.querySelectorAll('.main-nav-tab').forEach(btn => {
-                const isClientsTab = btn.dataset.section === 'clientes';
-                if (btn.dataset.section === sectionName) {
-                    btn.className = 'main-nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-md shadow-brand-600/20';
-                } else {
-                    btn.className = 'main-nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
-                }
-                if (isClientsTab) {
-                    const badge = document.getElementById('nav-clients-badge');
-                    if (badge) {
-                        badge.className = btn.dataset.section === sectionName
-                            ? 'px-1.5 py-0.2 text-[10px] rounded-full bg-white/20 text-white'
-                            : 'px-1.5 py-0.2 text-[10px] rounded-full bg-dark-800 text-zinc-300 border border-dark-700';
-                    }
-                }
-            });
-
-            document.querySelectorAll('.main-section').forEach(sec => {
-                sec.classList.add('hidden');
-            });
-
-            const activeEl = document.getElementById(`section-${sectionName}`);
-            if (activeEl) {
-                activeEl.classList.remove('hidden');
-            }
-
-            if (sectionName === 'agenda') {
-                renderAppointmentsList();
-            } else if (sectionName === 'clientes') {
-                renderClientsSection();
-            } else if (sectionName === 'financeiro') {
-                renderFinanceSection();
-            } else if (sectionName === 'ajustes') {
-                renderSettingsSection();
-            }
-
-            lucide.createIcons();
-        }
-
-        // --- NORMALIZAÇÃO SEGURA DOS VALORES ---
-        function normalizePriceValue(rawPrice) {
-            if (typeof rawPrice === 'number' && !Number.isNaN(rawPrice)) {
-                return Math.max(0, Number(rawPrice.toFixed(2)));
-            }
-            if (!rawPrice) return 0;
-            const str = String(rawPrice).trim();
-            if (/^\d+(\.\d+)?$/.test(str)) {
-                return Math.max(0, Number(parseFloat(str).toFixed(2)));
-            }
-            return parseCurrencyToNumber(str);
-        }
-
-        function sanitizeAppointmentRecord(item) {
-            if (!item || typeof item !== 'object') return null;
-            const safePrice = normalizePriceValue(item.price);
-            const safeDeposit = normalizePriceValue(item.deposit);
-            return {
-                ...item,
-                id: String(item.id || Date.now()),
-                date: String(item.date || ''),
-                time: String(item.time || ''),
-                name: String(item.name || '').trim(),
-                phone: String(item.phone || '').trim(),
-                price: safePrice,
-                deposit: safeDeposit,
-                notes: String(item.notes || '').trim(),
-                status: item.status || 'pendente',
-                createdAt: item.createdAt || new Date().toISOString()
-            };
-        }
-
-        // --- PERSISTÊNCIA ---
+        // --- PERSISTÊNCIA (LOCALSTORAGE) ---
         function loadAppointments() {
-            const rawPrimary = localStorage.getItem(STORAGE_KEY);
-            const rawBackup = localStorage.getItem(BACKUP_STORAGE_KEY);
+            const candidateKeys = [
+                STORAGE_KEY,
+                'agenda_web_appointments_v1',
+                'tattoo_agenda_appointments_v1',
+                'maik_rocha_tattoo_v1'
+            ];
 
-            let parsed = [];
-            if (rawPrimary) {
+            for (const key of candidateKeys) {
+                const raw = localStorage.getItem(key);
+                if (!raw) continue;
                 try {
-                    const data = JSON.parse(rawPrimary);
-                    if (Array.isArray(data)) parsed = data;
-                } catch (e) {}
-            }
+                    const parsed = JSON.parse(raw);
+                    const list = Array.isArray(parsed)
+                        ? parsed
+                        : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
 
-            if (parsed.length === 0 && rawBackup) {
-                try {
-                    const backupData = JSON.parse(rawBackup);
-                    if (Array.isArray(backupData) && backupData.length > 0) {
-                        parsed = backupData;
+                    if (Array.isArray(list)) {
+                        state.appointments = list.map((item, idx) => {
+                            const depositAmt = typeof item.depositAmount === 'number'
+                                ? item.depositAmount
+                                : parseCurrencyToNumber(item.depositAmount);
+                            const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
+                            return {
+                                id: item.id || `apt-migrated-${Date.now()}-${idx}`,
+                                date: item.date || getDateOffsetISO(0),
+                                time: item.time || '14:00',
+                                name: item.name || item.clientName || 'Cliente',
+                                phone: item.phone || '',
+                                price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
+                                depositAmount: depositAmt,
+                                notes: item.notes || item.style || '',
+                                depositPaid: isDepPaid,
+                                status: STATUS_CONFIG[item.status] ? item.status : 'pendente'
+                            };
+                        });
+                        if (key !== STORAGE_KEY) {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+                        }
+                        break;
                     }
-                } catch (e) {}
-            }
-
-            state.appointments = parsed
-                .map(sanitizeAppointmentRecord)
-                .filter(item => item && item.date && item.time && item.name);
-
-            if (state.appointments.length > 0) {
-                saveAppointments(false);
+                } catch (e) {
+                    console.warn('Ignorando chave inválida:', key);
+                }
             }
         }
 
-        function saveAppointments(shouldPushCloud = true) {
-            const sanitizedList = state.appointments
-                .map(sanitizeAppointmentRecord)
-                .filter(Boolean);
-            state.appointments = sanitizedList;
-
-            const serialized = JSON.stringify(sanitizedList);
-            localStorage.setItem(STORAGE_KEY, serialized);
-            localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+        function saveAppointments() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
             updateStats();
-            updateClientAutocomplete();
-            if (shouldPushCloud) {
-                pushStateToCloud();
-            }
-        }
-
-        function loadNotesData() {
-            const savedScratchpad = localStorage.getItem(SCRATCHPAD_STORAGE_KEY);
-            if (savedScratchpad !== null) {
-                state.scratchpadText = savedScratchpad;
-                document.getElementById('general-scratchpad').value = savedScratchpad;
-            }
-
-            const savedPinned = localStorage.getItem(PINNED_NOTES_STORAGE_KEY);
-            if (savedPinned) {
-                try {
-                    const parsed = JSON.parse(savedPinned);
-                    if (Array.isArray(parsed)) {
-                        state.pinnedNotes = parsed;
-                    }
-                } catch (e) {}
-            }
-        }
-
-        function savePinnedNotes() {
-            localStorage.setItem(PINNED_NOTES_STORAGE_KEY, JSON.stringify(state.pinnedNotes));
-            pushStateToCloud();
-        }
-
-        function loadSettingsData() {
-            const savedHours = localStorage.getItem(CUSTOM_HOURS_STORAGE_KEY);
-            if (savedHours) {
-                try {
-                    const parsed = JSON.parse(savedHours);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        state.quickTimes = parsed.filter(h => /^\d{2}:\d{2}$/.test(h)).sort();
-                    }
-                } catch (e) {}
-            }
-
-            const savedSplit = localStorage.getItem(SPLIT_PERCENT_STORAGE_KEY);
-            if (savedSplit !== null && !Number.isNaN(Number(savedSplit))) {
-                state.splitPercent = Math.min(100, Math.max(0, Number(savedSplit)));
-            }
-            const splitInput = document.getElementById('studio-split-percent');
-            if (splitInput) splitInput.value = state.splitPercent;
-        }
-
-        function saveCustomHours(shouldPushCloud = true) {
-            state.quickTimes = Array.from(new Set(state.quickTimes)).sort();
-            localStorage.setItem(CUSTOM_HOURS_STORAGE_KEY, JSON.stringify(state.quickTimes));
-            renderQuickTimeChips();
-            renderSettingsSection();
-            if (shouldPushCloud) pushStateToCloud();
         }
 
         // --- UTILITÁRIOS DE DATA ---
@@ -1029,31 +590,34 @@
         }
 
         function formatDateBR(isoDate) {
-            if (!isoDate) return '';
+            if (!isoDate || !isoDate.includes('-')) return '';
             const [year, month, day] = isoDate.split('-');
             return `${day}/${month}/${year}`;
         }
 
+        function formatMonthLabel(ym) {
+            if (!ym || !ym.includes('-')) return '';
+            const [year, month] = ym.split('-');
+            const months = [
+                'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+            ];
+            const idx = Math.max(0, Math.min(11, parseInt(month, 10) - 1));
+            return `${months[idx]} de ${year}`;
+        }
+
         function getDayOfWeekName(isoDate) {
-            if (!isoDate) return '';
+            if (!isoDate || !isoDate.includes('-')) return '';
             const [year, month, day] = isoDate.split('-').map(Number);
             const dateObj = new Date(year, month - 1, day);
             const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-            return days[dateObj.getDay()];
-        }
-
-        function formatMonthLabel(ym) {
-            if (!ym || !ym.includes('-')) return '';
-            const [y, m] = ym.split('-');
-            const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-            const idx = parseInt(m, 10) - 1;
-            return `${months[idx] || m} de ${y}`;
+            return days[dateObj.getDay()] || '';
         }
 
         function updateHeaderDateLabel() {
             const todayISO = getDateOffsetISO(0);
             const dayName = getDayOfWeekName(todayISO);
-            document.getElementById('header-today-label').textContent = `${dayName}, ${formatDateBR(todayISO)}`;
+            document.getElementById('header-today-label').textContent = `Agenda • ${dayName}, ${formatDateBR(todayISO)}`;
         }
 
         function initDefaultFormValues() {
@@ -1061,12 +625,14 @@
             document.getElementById('input-date').value = todayISO;
             state.financeMonth = todayISO.slice(0, 7);
             const monthPicker = document.getElementById('finance-month-picker');
-            if (monthPicker) monthPicker.value = state.financeMonth;
+            if (monthPicker) {
+                monthPicker.value = state.financeMonth;
+            }
         }
 
-        // --- MÁSCARAS ---
+        // --- MÁSCARA DE CELULAR (XX) XXXXX-XXXX ---
         function applyPhoneMask(value) {
-            let digits = value.replace(/\D/g, '');
+            let digits = String(value || '').replace(/\D/g, '');
             if (digits.length > 11) digits = digits.slice(0, 11);
 
             if (digits.length > 7) {
@@ -1079,8 +645,9 @@
             return '';
         }
 
+        // --- FORMATAÇÃO DE MOEDA (R$ 0,00) ---
         function applyCurrencyMask(value) {
-            const digits = String(value).replace(/\D/g, '');
+            const digits = String(value || '').replace(/\D/g, '');
             if (!digits) return '';
             const numericValue = parseInt(digits, 10) / 100;
             if (numericValue === 0) return '';
@@ -1088,13 +655,15 @@
         }
 
         function parseCurrencyToNumber(formattedValue) {
-            if (typeof formattedValue === 'number' && !Number.isNaN(formattedValue)) {
-                return Number(formattedValue.toFixed(2));
-            }
+            if (typeof formattedValue === 'number') return formattedValue;
             if (!formattedValue) return 0;
             const digits = String(formattedValue).replace(/\D/g, '');
             if (!digits) return 0;
-            return Number((parseInt(digits, 10) / 100).toFixed(2));
+            return parseInt(digits, 10) / 100;
+        }
+
+        function normalizePriceValue(val) {
+            return typeof val === 'number' ? val : parseCurrencyToNumber(val);
         }
 
         function formatCurrencyBRL(amount) {
@@ -1108,12 +677,7 @@
         // --- CHIPS DE HORÁRIO RÁPIDO ---
         function renderQuickTimeChips() {
             const container = document.getElementById('quick-time-chips');
-            if (!container) return;
-            if (state.quickTimes.length === 0) {
-                container.innerHTML = `<span class="text-[11px] text-zinc-500">Nenhum horário rápido cadastrado. Adicione em Ajustes.</span>`;
-                return;
-            }
-            container.innerHTML = state.quickTimes.map(time => `
+            container.innerHTML = QUICK_TIMES.map(time => `
                 <button type="button" onclick="selectQuickTime('${time}')"
                     class="px-2.5 py-1 rounded-lg bg-dark-950 hover:bg-dark-800 border border-dark-800 hover:border-dark-600 text-xs text-zinc-300 transition-colors">
                     ${time}
@@ -1125,56 +689,6 @@
             const timeInput = document.getElementById('input-time');
             timeInput.value = time;
             checkScheduleConflict();
-        }
-
-        // --- AUTOCOMPLETE DE CLIENTES NO FORMULÁRIO ---
-        function getUniqueClientsList() {
-            const map = new Map();
-            const sorted = [...state.appointments].sort((a, b) => {
-                if (a.date !== b.date) return b.date.localeCompare(a.date);
-                return b.time.localeCompare(a.time);
-            });
-
-            sorted.forEach(app => {
-                const digits = app.phone.replace(/\D/g, '');
-                const key = digits.length >= 8 ? digits : app.name.toLowerCase();
-                if (!map.has(key)) {
-                    map.set(key, {
-                        key,
-                        name: app.name,
-                        phone: app.phone,
-                        sessions: [],
-                        totalSpent: 0,
-                        lastDate: app.date,
-                        lastNotes: app.notes || ''
-                    });
-                }
-                const entry = map.get(key);
-                entry.sessions.push(app);
-                if ((app.status || 'pendente') === 'concluido') {
-                    entry.totalSpent += normalizePriceValue(app.price);
-                }
-                if (!entry.lastNotes && app.notes) {
-                    entry.lastNotes = app.notes;
-                }
-            });
-
-            return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-        }
-
-        function updateClientAutocomplete() {
-            const datalist = document.getElementById('saved-clients-datalist');
-            const badge = document.getElementById('nav-clients-badge');
-            const uniqueClients = getUniqueClientsList();
-
-            if (badge) {
-                badge.textContent = uniqueClients.length;
-            }
-            if (datalist) {
-                datalist.innerHTML = uniqueClients.map(c =>
-                    `<option value="${escapeHTML(c.name)}">${escapeHTML(c.phone)}</option>`
-                ).join('');
-            }
         }
 
         // --- VERIFICAÇÃO DE CONFLITO DE HORÁRIO ---
@@ -1215,19 +729,11 @@
                 e.target.value = applyCurrencyMask(e.target.value);
             });
 
-            document.getElementById('input-deposit').addEventListener('input', (e) => {
+            document.getElementById('input-deposit-amount').addEventListener('input', (e) => {
                 e.target.value = applyCurrencyMask(e.target.value);
-            });
-
-            // Preenche telefone automaticamente se selecionar um cliente já cadastrado
-            document.getElementById('input-name').addEventListener('change', (e) => {
-                const typedName = e.target.value.trim().toLowerCase();
-                if (!typedName) return;
-                const phoneInput = document.getElementById('input-phone');
-                if (phoneInput.value.trim()) return;
-                const matched = getUniqueClientsList().find(c => c.name.toLowerCase() === typedName);
-                if (matched && matched.phone) {
-                    phoneInput.value = matched.phone;
+                const val = parseCurrencyToNumber(e.target.value);
+                if (val > 0) {
+                    document.getElementById('input-deposit-paid').checked = true;
                 }
             });
 
@@ -1254,211 +760,275 @@
                 renderAppointmentsList();
             });
 
-            document.getElementById('clients-search-input').addEventListener('input', (e) => {
-                state.clientsSearchQuery = e.target.value.trim().toLowerCase();
-                renderClientsSection();
-            });
+            const clientsSearchInput = document.getElementById('clients-search-input');
+            if (clientsSearchInput) {
+                clientsSearchInput.addEventListener('input', (e) => {
+                    state.clientsSearch = e.target.value.trim().toLowerCase();
+                    renderClientsList();
+                });
+            }
 
-            document.getElementById('finance-month-picker').addEventListener('change', (e) => {
-                if (e.target.value) {
-                    state.financeMonth = e.target.value;
-                    setFinancePeriod('month');
-                }
-            });
+            const monthPicker = document.getElementById('finance-month-picker');
+            if (monthPicker) {
+                monthPicker.addEventListener('change', (e) => {
+                    if (e.target.value) {
+                        state.financeMonth = e.target.value;
+                        state.financePeriod = 'month';
+                        updateFinancePeriodButtons();
+                        renderFinanceSection();
+                    }
+                });
+            }
 
-            document.getElementById('studio-split-percent').addEventListener('input', (e) => {
-                const val = Math.min(100, Math.max(0, Number(e.target.value) || 0));
-                state.splitPercent = val;
-                localStorage.setItem(SPLIT_PERCENT_STORAGE_KEY, String(val));
-                renderFinanceSection();
-            });
-
-            document.getElementById('add-custom-hour-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const input = document.getElementById('new-custom-hour');
-                const val = input.value;
-                if (!val) return;
-                if (state.quickTimes.includes(val)) {
-                    showToast(`O horário ${val} já está na sua lista.`, 'warning');
-                    return;
-                }
-                state.quickTimes.push(val);
-                input.value = '';
-                saveCustomHours(true);
-                showToast(`Horário ${val} adicionado!`, 'success');
-            });
-
-            // Bloco de anotações livres
-            let scratchpadTimeout = null;
-            document.getElementById('general-scratchpad').addEventListener('input', (e) => {
-                state.scratchpadText = e.target.value;
-                const statusEl = document.getElementById('scratchpad-saved-status');
-                statusEl.innerHTML = `<span class="text-zinc-400">Salvando...</span>`;
-
-                clearTimeout(scratchpadTimeout);
-                scratchpadTimeout = setTimeout(() => {
-                    localStorage.setItem(SCRATCHPAD_STORAGE_KEY, state.scratchpadText);
-                    pushStateToCloud();
-                    statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Salvo</span>`;
-                    lucide.createIcons();
-                }, 300);
-            });
-
-            document.getElementById('quick-note-form').addEventListener('submit', handleAddPinnedNote);
             document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
             document.getElementById('modal-confirm-btn').addEventListener('click', confirmDelete);
         }
 
-        // --- SALVAR OU ATUALIZAR AGENDAMENTO ---
-        function handleFormSubmit(e) {
-            e.preventDefault();
+        // --- NAVEGAÇÃO POR ABAS ---
+        function switchMainTab(tabName) {
+            const validTabs = ['agenda', 'clientes', 'financeiro'];
+            if (!validTabs.includes(tabName)) return;
 
-            const dateInput = document.getElementById('input-date');
-            const timeInput = document.getElementById('input-time');
-            const nameInput = document.getElementById('input-name');
-            const phoneInput = document.getElementById('input-phone');
-            const priceInput = document.getElementById('input-price');
-            const depositInput = document.getElementById('input-deposit');
-            const notesInput = document.getElementById('input-notes');
+            state.activeTab = tabName;
 
-            const date = dateInput.value;
-            const time = timeInput.value;
-            const name = nameInput.value.trim();
-            const phone = phoneInput.value.trim();
-            const phoneDigits = phone.replace(/\D/g, '');
-            const parsedPrice = parseCurrencyToNumber(priceInput.value);
-            const parsedDeposit = parseCurrencyToNumber(depositInput.value);
-            const notes = notesInput.value.trim();
+            document.querySelectorAll('.main-tab-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+            });
 
-            if (!date) {
-                showToast('Selecione a data do atendimento.', 'error');
-                dateInput.focus();
-                return;
-            }
-            if (!time) {
-                showToast('Informe o horário do atendimento.', 'error');
-                timeInput.focus();
-                return;
-            }
-            if (name.length < 2) {
-                showToast('Informe o nome do cliente.', 'error');
-                nameInput.focus();
-                return;
-            }
-            if (phoneDigits.length < 10) {
-                showToast('Informe um celular válido com DDD.', 'error');
-                phoneInput.focus();
-                return;
-            }
+            document.querySelectorAll('.main-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.mainTab === tabName;
+                btn.className = isActive
+                    ? 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-dark-800 text-white shadow-sm'
+                    : 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200';
+            });
 
-            const conflict = checkScheduleConflict();
-            if (conflict) {
-                showToast(`Horário ocupado por ${conflict.name}. Escolha outro horário.`, 'error');
-                timeInput.focus();
-                return;
-            }
-
-            if (state.editingId) {
-                const index = state.appointments.findIndex(app => app.id === state.editingId);
-                if (index !== -1) {
-                    const existing = state.appointments[index];
-                    state.appointments[index] = {
-                        ...existing,
-                        date,
-                        time,
-                        name,
-                        phone,
-                        price: priceInput.value.trim() === '' ? 0 : parsedPrice,
-                        deposit: depositInput.value.trim() === '' ? 0 : parsedDeposit,
-                        notes,
-                        updatedAt: new Date().toISOString()
-                    };
-                    showToast('Agendamento atualizado com sucesso!', 'success');
-                }
-                cancelEdit();
-            } else {
-                const newAppointment = {
-                    id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
-                    date,
-                    time,
-                    name,
-                    phone,
-                    price: parsedPrice,
-                    deposit: parsedDeposit,
-                    notes,
-                    status: 'pendente',
-                    createdAt: new Date().toISOString()
-                };
-                state.appointments.push(newAppointment);
-                showToast(`${name} agendado(a) para ${formatDateBR(date)} às ${time}!`, 'success');
-
-                nameInput.value = '';
-                phoneInput.value = '';
-                priceInput.value = '';
-                depositInput.value = '';
-                notesInput.value = '';
-                timeInput.value = '';
-                document.getElementById('conflict-warning').classList.add('hidden');
-            }
-
-            saveAppointments(true);
-
-            if (state.filterMode === 'today' && date !== getDateOffsetISO(0)) {
-                if (date === getDateOffsetISO(1)) {
-                    setFilterMode('tomorrow');
-                } else {
-                    state.specificDate = date;
-                    document.getElementById('filter-specific-date').value = date;
-                    setFilterMode('specific');
-                }
-            } else {
-                renderAll();
-            }
+            renderAll();
         }
 
-        // --- EDITAR & REAGENDAR ---
-        function startEdit(id) {
-            const app = state.appointments.find(item => item.id === id);
-            if (!app) return;
+        // --- RENDERIZAÇÃO DA ABA CLIENTES ---
+        function renderClientsList() {
+            const container = document.getElementById('clients-list-container');
+            if (!container) return;
 
-            setMainSection('agenda');
+            const map = new Map();
+            state.appointments.forEach(app => {
+                const key = (app.phone || '').replace(/\D/g, '') || app.name.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, {
+                        name: app.name,
+                        phone: app.phone,
+                        visits: 0,
+                        lastDate: app.date
+                    });
+                }
+                const entry = map.get(key);
+                entry.visits += 1;
+                if (app.date >= entry.lastDate) {
+                    entry.lastDate = app.date;
+                    entry.name = app.name;
+                    entry.phone = app.phone;
+                }
+            });
 
-            const savedPrice = normalizePriceValue(app.price);
-            const savedDeposit = normalizePriceValue(app.deposit);
+            let clients = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+            if (state.clientsSearch) {
+                clients = clients.filter(c =>
+                    c.name.toLowerCase().includes(state.clientsSearch) ||
+                    (c.phone || '').replace(/\D/g, '').includes(state.clientsSearch.replace(/\D/g, ''))
+                );
+            }
 
-            state.editingId = id;
-            document.getElementById('edit-id').value = id;
-            document.getElementById('input-date').value = app.date;
-            document.getElementById('input-time').value = app.time;
-            document.getElementById('input-name').value = app.name;
-            document.getElementById('input-phone').value = app.phone;
-            document.getElementById('input-price').value = savedPrice > 0 ? formatCurrencyBRL(savedPrice) : '';
-            document.getElementById('input-deposit').value = savedDeposit > 0 ? formatCurrencyBRL(savedDeposit) : '';
-            document.getElementById('input-notes').value = app.notes || '';
+            if (clients.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-8 text-center text-xs text-zinc-400">
+                        Nenhum cliente encontrado.
+                    </div>
+                `;
+                return;
+            }
 
-            const formCard = document.getElementById('form-card');
-            formCard.classList.remove('border-dark-800');
-            formCard.classList.add('border-brand-500/60', 'ring-1', 'ring-brand-500/30');
+            container.innerHTML = clients.map(client => {
+                const digits = (client.phone || '').replace(/\D/g, '');
+                const waNumber = digits.startsWith('55') ? digits : `55${digits}`;
+                return `
+                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 shadow-md flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="font-semibold text-white text-sm">${escapeHTML(client.name)}</div>
+                            <div class="text-xs text-zinc-400 mt-1">${escapeHTML(client.phone || 'Sem telefone')}</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-dark-800">
+                            <span>${client.visits} ${client.visits === 1 ? 'sessão' : 'sessões'}</span>
+                            <span>Última: ${formatDateBR(client.lastDate)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            ${digits.length >= 10 ? `
+                                <a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>WhatsApp</span>
+                                </a>
+                            ` : `<span></span>`}
+                            <button type="button" onclick="quickScheduleClient('${encodeURIComponent(client.name)}', '${encodeURIComponent(client.phone || '')}')"
+                                class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors">
+                                Agendar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-            document.getElementById('form-title').textContent = 'Editar Agendamento';
-            document.getElementById('form-subtitle').textContent = `Alterando horário de ${app.name}`;
-            document.getElementById('submit-btn-text').textContent = 'Salvar Alterações';
-            document.getElementById('cancel-edit-btn').classList.remove('hidden');
-
-            checkScheduleConflict();
-
-            formCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        function quickScheduleClient(encodedName, encodedPhone) {
+            switchMainTab('agenda');
+            cancelEdit();
+            document.getElementById('input-name').value = decodeURIComponent(encodedName || '');
+            document.getElementById('input-phone').value = decodeURIComponent(encodedPhone || '');
             document.getElementById('input-name').focus();
         }
 
-        function scheduleExistingClient(name, phone) {
-            cancelEdit();
-            setMainSection('agenda');
-            document.getElementById('input-name').value = name;
-            document.getElementById('input-phone').value = phone;
-            document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            document.getElementById('input-date').focus();
-            showToast(`Cliente ${name} selecionado(a). Escolha data e horário.`, 'info');
+        // --- RENDERIZAÇÃO DA ABA FINANCEIRO ---
+        function setFinancePeriod(period) {
+            state.financePeriod = period;
+            updateFinancePeriodButtons();
+            renderFinanceSection();
+        }
+
+        function updateFinancePeriodButtons() {
+            document.querySelectorAll('.fin-period-btn').forEach(btn => {
+                const active = btn.dataset.finPeriod === state.financePeriod;
+                btn.className = active
+                    ? 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
+                    : 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
+            });
+        }
+
+        function renderFinanceSection() {
+            const todayISO = getDateOffsetISO(0);
+            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
+
+            let dayTotal = 0;
+            let dayCount = 0;
+            let monthTotal = 0;
+            let monthCount = 0;
+
+            state.appointments.forEach(app => {
+                const price = normalizePriceValue(app.price);
+                if (price <= 0) return;
+
+                if (app.date === todayISO && app.status === 'concluido') {
+                    dayTotal += price;
+                    dayCount++;
+                }
+                if (app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido') {
+                    monthTotal += price;
+                    monthCount++;
+                }
+            });
+
+            const studioDay = dayTotal * 0.30;
+            const netDay = Math.max(0, dayTotal - studioDay);
+            const studioMonth = monthTotal * 0.30;
+            const netMonth = Math.max(0, monthTotal - studioMonth);
+
+            document.getElementById('fin-card-day-total').textContent = formatCurrencyBRL(dayTotal);
+            document.getElementById('fin-card-day-sub').textContent = `${dayCount} ${dayCount === 1 ? 'concluída no dia' : 'concluídas no dia'}`;
+            document.getElementById('fin-card-month-total').textContent = formatCurrencyBRL(monthTotal);
+            document.getElementById('fin-card-month-sub').textContent = `${monthCount} ${monthCount === 1 ? 'concluída no mês' : 'concluídas no mês'}`;
+            document.getElementById('fin-card-studio-month').textContent = formatCurrencyBRL(studioMonth);
+            document.getElementById('fin-card-studio-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(studioDay)}`;
+            document.getElementById('fin-card-net-month').textContent = formatCurrencyBRL(netMonth);
+            document.getElementById('fin-card-net-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(netDay)}`;
+
+            let filtered = [...state.appointments];
+            let periodTitle = 'Extrato Geral';
+
+            if (state.financePeriod === 'month') {
+                filtered = filtered.filter(app => app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido');
+                periodTitle = `Extrato do Mês - Concluídos (${formatMonthLabel(selectedMonth)})`;
+            } else if (state.financePeriod === 'today') {
+                filtered = filtered.filter(app => app.date === todayISO && app.status === 'concluido');
+                periodTitle = `Extrato de Hoje - Concluídos (${formatDateBR(todayISO)})`;
+            } else {
+                filtered = filtered.filter(app => app.status === 'concluido');
+                periodTitle = 'Extrato Completo - Concluídos (Todos os Períodos)';
+            }
+
+            const headingEl = document.getElementById('finance-table-heading');
+            const countEl = document.getElementById('finance-table-count');
+            const ledgerEl = document.getElementById('finance-ledger-list');
+
+            const valuedEntries = filtered
+                .filter(app => normalizePriceValue(app.price) > 0)
+                .sort((a, b) => {
+                    if (a.date !== b.date) return b.date.localeCompare(a.date);
+                    return b.time.localeCompare(a.time);
+                });
+
+            headingEl.textContent = periodTitle;
+            countEl.textContent = `${valuedEntries.length} ${valuedEntries.length === 1 ? 'lançamento' : 'lançamentos'}`;
+
+            if (valuedEntries.length === 0) {
+                ledgerEl.innerHTML = `
+                    <div class="p-8 rounded-xl bg-dark-950/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">
+                        Nenhum valor registrado neste período. Cadastre valores nos agendamentos para acompanhar o extrato aqui.
+                    </div>
+                `;
+            } else {
+                ledgerEl.innerHTML = valuedEntries.map(app => {
+                    const price = normalizePriceValue(app.price);
+                    const depositAmt = normalizePriceValue(app.depositAmount);
+                    const studioCut = price * 0.30;
+                    const artistNet = Math.max(0, price - studioCut);
+                    const statusKey = app.status || 'pendente';
+                    const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.pendente;
+
+                    return `
+                        <div class="bg-dark-950 border border-dark-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-800 text-center shrink-0">
+                                    <div class="text-xs font-bold text-zinc-200">${formatDateBR(app.date).slice(0, 5)}</div>
+                                    <div class="text-[10px] text-zinc-500">${escapeHTML(app.time)}</div>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-semibold text-sm text-white truncate">${escapeHTML(app.name)}</span>
+                                        <button type="button" onclick="cycleStatus('${app.id}')"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${statusInfo.classes}">
+                                            ${statusInfo.label}
+                                        </button>
+                                        ${depositAmt > 0 ? `
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                                                Sinal: ${formatCurrencyBRL(depositAmt)}
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    ${app.notes ? `<p class="text-[11px] text-zinc-500 truncate mt-0.5">${escapeHTML(app.notes)}</p>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between sm:justify-end gap-4 text-xs shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80">
+                                <div class="text-right">
+                                    <span class="block text-[10px] text-zinc-500">Valor Tattoo</span>
+                                    <span class="font-bold text-emerald-400">${formatCurrencyBRL(price)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-[10px] text-zinc-500">30% Estúdio</span>
+                                    <span class="font-semibold text-amber-400">${formatCurrencyBRL(studioCut)}</span>
+                                </div>
+                                <div class="text-right min-w-[85px]">
+                                    <span class="block text-[10px] text-zinc-500">Seu (70%)</span>
+                                    <span class="font-bold text-sky-300">${formatCurrencyBRL(artistNet)}</span>
+                                </div>
+                                <button type="button" onclick="startEdit('${app.id}')"
+                                    class="p-1.5 rounded-lg bg-dark-900 hover:bg-dark-800 border border-dark-800 text-zinc-400 hover:text-white transition-colors"
+                                    title="Editar valores">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         function cancelEdit() {
@@ -1478,24 +1048,133 @@
             document.getElementById('conflict-warning').classList.add('hidden');
         }
 
-        // --- ALTERNAR STATUS ---
+        // --- SALVAR NOVO OU ATUALIZAR EXISTENTE ---
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const dateVal = document.getElementById('input-date').value.trim();
+            const timeVal = document.getElementById('input-time').value.trim();
+            const nameVal = document.getElementById('input-name').value.trim();
+            const phoneVal = document.getElementById('input-phone').value.trim();
+            const priceNum = parseCurrencyToNumber(document.getElementById('input-price').value);
+            const depositAmt = parseCurrencyToNumber(document.getElementById('input-deposit-amount').value);
+            const depositPaid = document.getElementById('input-deposit-paid').checked || depositAmt > 0;
+            const notesVal = document.getElementById('input-notes').value.trim();
+            const phoneDigits = phoneVal.replace(/\D/g, '');
+
+            if (!dateVal) {
+                showToast('Selecione a data do agendamento.', 'warning');
+                document.getElementById('input-date').focus();
+                return;
+            }
+
+            if (!timeVal) {
+                showToast('Informe o horário do agendamento.', 'warning');
+                document.getElementById('input-time').focus();
+                return;
+            }
+
+            if (!nameVal) {
+                showToast('Digite o nome do cliente.', 'warning');
+                document.getElementById('input-name').focus();
+                return;
+            }
+
+            if (phoneDigits.length < 10) {
+                showToast('Informe um celular válido com DDD.', 'warning');
+                document.getElementById('input-phone').focus();
+                return;
+            }
+
+            if (state.editingId) {
+                const index = state.appointments.findIndex(app => app.id === state.editingId);
+                if (index !== -1) {
+                    const prevStatus = state.appointments[index].status;
+                    const updatedStatus = STATUS_CONFIG[prevStatus] ? prevStatus : 'pendente';
+
+                    state.appointments[index] = {
+                        ...state.appointments[index],
+                        date: dateVal,
+                        time: timeVal,
+                        name: nameVal,
+                        phone: phoneVal,
+                        price: priceNum,
+                        depositAmount: depositAmt,
+                        depositPaid,
+                        status: updatedStatus,
+                        notes: notesVal
+                    };
+                    saveAppointments();
+                    cancelEdit();
+                    renderAll();
+                    showToast('Agendamento atualizado!', 'success');
+                    return;
+                }
+            }
+
+            const newAppointment = {
+                id: `apt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                date: dateVal,
+                time: timeVal,
+                name: nameVal,
+                phone: phoneVal,
+                price: priceNum,
+                depositAmount: depositAmt,
+                depositPaid,
+                notes: notesVal,
+                status: depositPaid ? 'sinal_pago' : 'pendente'
+            };
+
+            state.appointments.push(newAppointment);
+            saveAppointments();
+            document.getElementById('appointment-form').reset();
+            initDefaultFormValues();
+            document.getElementById('conflict-warning').classList.add('hidden');
+            renderAll();
+            showToast('Cliente adicionado à agenda!', 'success');
+        }
+
+        // --- INICIAR EDIÇÃO DE AGENDAMENTO ---
+        function startEdit(id) {
+            const app = state.appointments.find(item => item.id === id);
+            if (!app) return;
+
+            switchMainTab('agenda');
+            state.editingId = app.id;
+            document.getElementById('edit-id').value = app.id;
+            document.getElementById('input-date').value = app.date || getDateOffsetISO(0);
+            document.getElementById('input-time').value = app.time || '';
+            document.getElementById('input-name').value = app.name || '';
+            document.getElementById('input-phone').value = applyPhoneMask(app.phone || '');
+            document.getElementById('input-price').value = Number(app.price) > 0 ? formatCurrencyBRL(app.price) : '';
+            const existingDeposit = normalizePriceValue(app.depositAmount);
+            document.getElementById('input-deposit-amount').value = existingDeposit > 0 ? formatCurrencyBRL(existingDeposit) : '';
+            document.getElementById('input-deposit-paid').checked = Boolean(app.depositPaid) || existingDeposit > 0 || app.status === 'sinal_pago';
+            document.getElementById('input-notes').value = app.notes || '';
+
+            const formCard = document.getElementById('form-card');
+            formCard.classList.remove('border-dark-800');
+            formCard.classList.add('border-brand-500/60', 'ring-1', 'ring-brand-500/30');
+
+            document.getElementById('form-title').textContent = 'Editar Agendamento';
+            document.getElementById('form-subtitle').textContent = `Editando atendimento de ${app.name}`;
+            document.getElementById('submit-btn-text').textContent = 'Atualizar Agendamento';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            checkScheduleConflict();
+            document.getElementById('input-name').focus();
+        }
+
+        // --- ALTERNAR STATUS RÁPIDO ---
         function cycleStatus(id) {
             const index = state.appointments.findIndex(app => app.id === id);
             if (index === -1) return;
 
-            const currentRecord = state.appointments[index];
-            const currentStatus = currentRecord.status || 'pendente';
+            const currentStatus = state.appointments[index].status || 'pendente';
             const nextStatus = STATUS_CONFIG[currentStatus]?.next || 'confirmado';
+            state.appointments[index].status = nextStatus;
 
-            state.appointments[index] = {
-                ...currentRecord,
-                price: normalizePriceValue(currentRecord.price),
-                deposit: normalizePriceValue(currentRecord.deposit),
-                status: nextStatus,
-                concludedAt: nextStatus === 'concluido' ? new Date().toISOString() : currentRecord.concludedAt
-            };
-
-            saveAppointments(true);
+            saveAppointments();
             renderAll();
         }
 
@@ -1528,14 +1207,14 @@
             }
 
             state.appointments = state.appointments.filter(app => app.id !== state.pendingDeleteId);
-            saveAppointments(true);
+            saveAppointments();
             closeConfirmModal();
             renderAll();
             checkScheduleConflict();
             showToast('Agendamento excluído.', 'info');
         }
 
-        // --- FILTROS DA AGENDA ---
+        // --- FILTROS E RENDERIZAÇÃO DA LISTA ---
         function setFilterMode(mode) {
             state.filterMode = mode;
 
@@ -1565,33 +1244,19 @@
             const todayISO = getDateOffsetISO(0);
             const todayCount = state.appointments.filter(app => app.date === todayISO).length;
             const upcomingCount = state.appointments.filter(app => app.date >= todayISO).length;
-            const totalSavedCount = state.appointments.length;
 
             document.getElementById('stat-today').textContent = todayCount;
             document.getElementById('stat-upcoming').textContent = upcomingCount;
-            document.getElementById('stat-total-saved').textContent = totalSavedCount;
-
-            let allConcluded = 0;
-            state.appointments.forEach(app => {
-                if ((app.status || 'pendente') === 'concluido') {
-                    allConcluded += normalizePriceValue(app.price);
-                }
-            });
-            const quickEl = document.getElementById('nav-quick-concluded');
-            if (quickEl) quickEl.textContent = formatCurrencyBRL(allConcluded);
         }
 
         function renderAll() {
             updateStats();
-            updateClientAutocomplete();
             renderAppointmentsList();
-            if (state.activeSection === 'clientes') renderClientsSection();
-            if (state.activeSection === 'financeiro') renderFinanceSection();
-            if (state.activeSection === 'ajustes') renderSettingsSection();
+            renderClientsList();
+            renderFinanceSection();
             lucide.createIcons();
         }
 
-        // --- RENDERIZAÇÃO 1: LISTA DA AGENDA (LIMPA) ---
         function renderAppointmentsList() {
             const container = document.getElementById('appointments-container');
             const headingEl = document.querySelector('#list-heading span:first-child');
@@ -1603,12 +1268,11 @@
             let filtered = [...state.appointments];
 
             if (state.searchQuery) {
-                headingEl.textContent = `Resultados da busca`;
+                headingEl.textContent = 'Resultados da busca';
                 filtered = filtered.filter(app =>
                     app.name.toLowerCase().includes(state.searchQuery) ||
                     app.phone.replace(/\D/g, '').includes(state.searchQuery.replace(/\D/g, '')) ||
-                    app.phone.includes(state.searchQuery) ||
-                    (app.notes && app.notes.toLowerCase().includes(state.searchQuery))
+                    app.phone.includes(state.searchQuery)
                 );
             } else {
                 switch (state.filterMode) {
@@ -1621,12 +1285,12 @@
                         filtered = filtered.filter(app => app.date === tomorrowISO);
                         break;
                     case 'upcoming':
-                        headingEl.textContent = `Próximos Agendamentos`;
+                        headingEl.textContent = 'Próximos Agendamentos';
                         filtered = filtered.filter(app => app.date >= todayISO);
                         break;
-                    case 'concluded':
-                        headingEl.textContent = `Histórico de Concluídos`;
-                        filtered = filtered.filter(app => (app.status || 'pendente') === 'concluido');
+                    case 'sinal_pago':
+                        headingEl.textContent = 'Agendamentos com Sinal Pago';
+                        filtered = filtered.filter(app => app.status === 'sinal_pago' || Boolean(app.depositPaid));
                         break;
                     case 'specific':
                         headingEl.textContent = `Dia ${formatDateBR(state.specificDate)} (${getDayOfWeekName(state.specificDate)})`;
@@ -1634,37 +1298,28 @@
                         break;
                     case 'all':
                     default:
-                        headingEl.textContent = `Todos os Agendamentos`;
+                        headingEl.textContent = 'Todos os Agendamentos';
                         break;
                 }
             }
 
-            if (state.filterMode === 'concluded' || state.filterMode === 'all') {
-                filtered.sort((a, b) => {
-                    if (a.date !== b.date) return b.date.localeCompare(a.date);
-                    return b.time.localeCompare(a.time);
-                });
-            } else {
-                filtered.sort((a, b) => {
-                    if (a.date !== b.date) return a.date.localeCompare(b.date);
-                    return a.time.localeCompare(b.time);
-                });
-            }
+            filtered.sort((a, b) => {
+                if (a.date !== b.date) return a.date.localeCompare(b.date);
+                return a.time.localeCompare(b.time);
+            });
 
             countBadge.textContent = filtered.length;
 
             if (filtered.length === 0) {
-                const emptyTip = state.filterMode === 'today' && state.appointments.length > 0
-                    ? `Você tem ${state.appointments.length} agendamento(s) salvo(s) em outras datas. Clique em "Próximos" ou "Todos" acima.`
-                    : `Use o formulário ao lado para adicionar um novo horário na sua agenda.`;
-
                 container.innerHTML = `
                     <div class="bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-10 text-center flex flex-col items-center justify-center">
                         <div class="w-12 h-12 rounded-2xl bg-dark-850 border border-dark-800 flex items-center justify-center text-zinc-500 mb-3">
                             <i data-lucide="calendar-off" class="w-6 h-6"></i>
                         </div>
                         <p class="text-sm font-medium text-zinc-300">Nenhum cliente agendado neste período</p>
-                        <p class="text-xs text-zinc-500 mt-1 max-w-sm">${emptyTip}</p>
+                        <p class="text-xs text-zinc-500 mt-1 max-w-xs">
+                            Use o formulário ao lado para adicionar um novo horário na sua agenda.
+                        </p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -1678,80 +1333,74 @@
                 const dayName = getDayOfWeekName(app.date);
                 const isToday = app.date === todayISO;
                 const isConcluded = statusKey === 'concluido';
-                const numericPrice = normalizePriceValue(app.price);
-                const numericDeposit = normalizePriceValue(app.deposit);
-                const remainingBalance = Math.max(0, numericPrice - numericDeposit);
-                const hasPrice = numericPrice > 0;
-                const formattedPrice = hasPrice ? formatCurrencyBRL(numericPrice) : '';
-                const hasNotes = app.notes && app.notes.trim().length > 0;
+                const depositAmt = normalizePriceValue(app.depositAmount);
+                const hasDeposit = Boolean(app.depositPaid) || depositAmt > 0 || statusKey === 'sinal_pago';
+                const hasPrice = Number(app.price) > 0;
+                const formattedPrice = hasPrice ? formatCurrencyBRL(app.price) : '';
+                const remainingAmount = hasPrice && depositAmt > 0 ? Math.max(0, Number(app.price) - depositAmt) : 0;
 
                 const cleanDigits = app.phone.replace(/\D/g, '');
                 const waNumber = cleanDigits.startsWith('55') ? cleanDigits : `55${cleanDigits}`;
-                let priceNotice = '';
-                if (hasPrice && numericDeposit > 0 && remainingBalance > 0) {
-                    priceNotice = ` Valor total: ${formattedPrice} (sinal de ${formatCurrencyBRL(numericDeposit)} pago, restante: ${formatCurrencyBRL(remainingBalance)}).`;
-                } else if (hasPrice) {
-                    priceNotice = ` Valor combinado: ${formattedPrice}.`;
-                }
+                const priceNotice = hasPrice
+                    ? (depositAmt > 0
+                        ? ` Valor total: ${formattedPrice} (Sinal pago: ${formatCurrencyBRL(depositAmt)} | Restante: ${formatCurrencyBRL(remainingAmount)}).`
+                        : ` Valor combinado: ${formattedPrice}.`)
+                    : (depositAmt > 0 ? ` Sinal pago: ${formatCurrencyBRL(depositAmt)}.` : '');
                 const waText = `Olá ${app.name}, tudo bem? Passando para confirmar sua sessão de tattoo no dia ${formattedDate} às ${app.time}!${priceNotice}`;
                 const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
 
                 return `
-                    <div class="bg-dark-900 border ${isConcluded ? 'border-emerald-500/20' : 'border-dark-800 hover:border-dark-700'} rounded-2xl p-4 sm:p-5 shadow-md transition-all">
+                    <div class="bg-dark-900 border border-dark-800 hover:border-dark-700 ${statusInfo.cardAccent} rounded-2xl p-4 sm:p-5 shadow-md transition-all ${isConcluded ? 'opacity-70' : ''}">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             
-                            <div class="flex items-start sm:items-center gap-4 min-w-0">
-                                <div class="bg-dark-950 border border-dark-800 rounded-xl px-3.5 py-2.5 text-center shrink-0 min-w-[82px]">
-                                    <div class="text-base sm:text-lg font-bold text-brand-400 leading-none">${escapeHTML(app.time)}</div>
+                            <div class="flex items-start sm:items-center gap-4">
+                                <div class="bg-dark-950 border ${statusInfo.timeBoxClasses} rounded-xl px-3.5 py-2.5 text-center shrink-0 min-w-[82px]">
+                                    <div class="text-base sm:text-lg font-bold ${statusInfo.timeTextClasses} leading-none">${escapeHTML(app.time)}</div>
                                     <div class="text-[11px] text-zinc-400 mt-1 font-medium">
                                         ${isToday ? '<span class="text-emerald-400">Hoje</span>' : formattedDate.slice(0, 5)}
                                     </div>
                                 </div>
 
-                                <div class="space-y-1.5 min-w-0 flex-1">
+                                <div class="space-y-1 min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <h4 class="font-semibold text-white text-base truncate">
+                                        <h4 class="font-semibold text-white text-base truncate ${isConcluded ? 'line-through text-zinc-400' : ''}">
                                             ${escapeHTML(app.name)}
                                         </h4>
                                         <button type="button" onclick="cycleStatus('${app.id}')"
                                             class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${statusInfo.classes}"
-                                            title="Clique para alterar o status">
+                                            title="Clique para alternar entre Pendente, Confirmado e Concluído">
                                             <i data-lucide="${statusInfo.icon}" class="w-3 h-3"></i>
                                             <span>${statusInfo.label}</span>
                                         </button>
-                                        ${hasPrice ? `
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                                <span>${escapeHTML(formattedPrice)}</span>
+                                        ${hasDeposit && statusKey !== 'sinal_pago' ? `
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                                                <i data-lucide="badge-dollar-sign" class="w-3 h-3 text-violet-400"></i>
+                                                <span>${depositAmt > 0 ? `Sinal: ${escapeHTML(formatCurrencyBRL(depositAmt))}` : 'Sinal Pago'}</span>
                                             </span>
                                         ` : ''}
-                                        ${numericDeposit > 0 ? `
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-300 border border-sky-500/25">
-                                                <span>Sinal ${escapeHTML(formatCurrencyBRL(numericDeposit))}</span>
+                                        ${hasPrice ? `
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                                <i data-lucide="banknote" class="w-3 h-3 text-emerald-400"></i>
+                                                <span>${escapeHTML(formattedPrice)}${depositAmt > 0 ? ` • Restante: ${escapeHTML(formatCurrencyBRL(remainingAmount))}` : ''}</span>
                                             </span>
                                         ` : ''}
                                     </div>
 
                                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
                                         <span class="flex items-center gap-1.5">
-                                            <i data-lucide="phone" class="w-3.5 h-3.5 text-zinc-500"></i>
+                                            <i data-lucide="phone" class="w-3.5 h-3.5 text-brand-400"></i>
                                             ${escapeHTML(app.phone)}
                                         </span>
                                         <span class="flex items-center gap-1.5">
-                                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-zinc-500"></i>
+                                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400"></i>
                                             ${dayName}, ${formattedDate}
                                         </span>
                                     </div>
-
-                                    ${hasNotes ? `
-                                        <div class="mt-1.5 flex items-start gap-1.5 text-xs text-zinc-300 bg-dark-950/90 border border-dark-800 rounded-xl px-3 py-2">
-                                            <i data-lucide="file-text" class="w-3.5 h-3.5 text-brand-400 shrink-0 mt-0.5"></i>
-                                            <span class="whitespace-pre-line break-words">${escapeHTML(app.notes)}</span>
-                                        </div>
-                                    ` : ''}
+                                    ${app.notes ? `<p class="text-xs text-zinc-400 truncate flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-amber-400 shrink-0"></i><span>${escapeHTML(app.notes)}</span></p>` : ''}
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80 w-full sm:w-auto justify-end shrink-0">
+                            <div class="flex items-center gap-2 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80 w-full sm:w-auto justify-end">
                                 <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
                                     class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors flex items-center gap-1.5"
                                     title="Enviar lembrete no WhatsApp">
@@ -1780,379 +1429,26 @@
             lucide.createIcons();
         }
 
-        // --- RENDERIZAÇÃO 2: SEÇÃO CLIENTES & ANOTAÇÕES ---
-        function renderClientsSection() {
-            const listEl = document.getElementById('clients-directory-list');
-            const countEl = document.getElementById('clients-directory-count');
-            let clients = getUniqueClientsList();
-
-            if (state.clientsSearchQuery) {
-                clients = clients.filter(c =>
-                    c.name.toLowerCase().includes(state.clientsSearchQuery) ||
-                    c.phone.includes(state.clientsSearchQuery) ||
-                    c.phone.replace(/\D/g, '').includes(state.clientsSearchQuery.replace(/\D/g, '')) ||
-                    c.sessions.some(s => s.notes && s.notes.toLowerCase().includes(state.clientsSearchQuery))
-                );
-            }
-
-            countEl.textContent = `${clients.length} ${clients.length === 1 ? 'cliente' : 'clientes'}`;
-
-            if (clients.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-8 text-center text-xs text-zinc-500">
-                        Nenhum cliente encontrado. Os clientes cadastrados na aba Agenda aparecem automaticamente aqui.
-                    </div>
-                `;
-            } else {
-                listEl.innerHTML = clients.map(client => {
-                    const cleanDigits = client.phone.replace(/\D/g, '');
-                    const waNumber = cleanDigits.startsWith('55') ? cleanDigits : `55${cleanDigits}`;
-                    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Olá ${client.name}, tudo bem?`)}`;
-                    const sessionsCount = client.sessions.length;
-                    const latestSession = client.sessions[0];
-
-                    return `
-                        <div class="bg-dark-900 border border-dark-800 hover:border-dark-700 rounded-2xl p-4 sm:p-5 shadow-md transition-all space-y-3">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div class="space-y-1 min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <h4 class="font-semibold text-white text-base">${escapeHTML(client.name)}</h4>
-                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-brand-500/15 text-brand-300 border border-brand-500/30">
-                                            ${sessionsCount} ${sessionsCount === 1 ? 'sessão' : 'sessões'}
-                                        </span>
-                                        ${client.totalSpent > 0 ? `
-                                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                                ${formatCurrencyBRL(client.totalSpent)} concluído
-                                            </span>
-                                        ` : ''}
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
-                                        <span class="flex items-center gap-1.5">
-                                            <i data-lucide="phone" class="w-3.5 h-3.5 text-zinc-500"></i>
-                                            ${escapeHTML(client.phone)}
-                                        </span>
-                                        <span class="flex items-center gap-1.5">
-                                            <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-500"></i>
-                                            Última: ${formatDateBR(latestSession.date)} às ${escapeHTML(latestSession.time)}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <button type="button" onclick="scheduleExistingClient('${escapeHTML(client.name).replace(/'/g, "\'")}', '${escapeHTML(client.phone).replace(/'/g, "\'")}')"
-                                        class="px-3 py-2 rounded-xl bg-brand-600/20 hover:bg-brand-600/30 border border-brand-500/30 text-brand-300 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
-                                        <span>Novo Horário</span>
-                                    </button>
-                                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
-                                        class="p-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 transition-colors"
-                                        title="Abrir WhatsApp">
-                                        <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                    </a>
-                                </div>
-                            </div>
-
-                            ${client.lastNotes ? `
-                                <div class="text-xs text-zinc-300 bg-dark-950/90 border border-dark-800 rounded-xl px-3 py-2 flex items-start gap-1.5">
-                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-brand-400 shrink-0 mt-0.5"></i>
-                                    <span class="whitespace-pre-line break-words">${escapeHTML(client.lastNotes)}</span>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // Renderiza Notas Fixadas
-            const pinnedListEl = document.getElementById('pinned-notes-list');
-            const pinnedCountEl = document.getElementById('pinned-notes-count');
-            pinnedCountEl.textContent = state.pinnedNotes.length;
-
-            if (state.pinnedNotes.length === 0) {
-                pinnedListEl.innerHTML = `
-                    <div class="p-4 rounded-xl bg-dark-950/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">
-                        Nenhum lembrete fixado ainda.
-                    </div>
-                `;
-            } else {
-                pinnedListEl.innerHTML = state.pinnedNotes.map(note => `
-                    <div class="bg-dark-950 border border-dark-800 rounded-xl p-3 flex items-start justify-between gap-3">
-                        <p class="text-xs sm:text-sm text-zinc-200 whitespace-pre-line break-words">${escapeHTML(note.text)}</p>
-                        <button type="button" onclick="deletePinnedNote('${note.id}')"
-                            class="p-1.5 rounded-lg bg-dark-900 hover:bg-rose-500/20 border border-dark-800 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-colors shrink-0"
-                            title="Excluir nota">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `).join('');
-            }
-
-            lucide.createIcons();
-        }
-
-        function handleAddPinnedNote(e) {
-            e.preventDefault();
-            const input = document.getElementById('quick-note-input');
-            const text = input.value.trim();
-            if (!text) {
-                showToast('Digite o texto da anotação.', 'warning');
-                input.focus();
-                return;
-            }
-            state.pinnedNotes.unshift({
-                id: Date.now().toString() + Math.random().toString(36).slice(2, 5),
-                text,
-                createdAt: new Date().toISOString()
-            });
-            input.value = '';
-            savePinnedNotes();
-            renderClientsSection();
-            showToast('Anotação adicionada!', 'success');
-        }
-
-        function deletePinnedNote(id) {
-            state.pinnedNotes = state.pinnedNotes.filter(note => note.id !== id);
-            savePinnedNotes();
-            renderClientsSection();
-            showToast('Anotação removida.', 'info');
-        }
-
-        // --- RENDERIZAÇÃO 3: SEÇÃO FINANCEIRO DEDICADA ---
-        function setFinancePeriod(period) {
-            state.financePeriod = period;
-            document.querySelectorAll('.fin-period-tab').forEach(btn => {
-                if (btn.dataset.finPeriod === period) {
-                    btn.className = 'fin-period-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm';
-                } else {
-                    btn.className = 'fin-period-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
-                }
-            });
-            renderFinanceSection();
-        }
-
-        function renderFinanceSection() {
-            const todayISO = getDateOffsetISO(0);
-            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
-
-            let filtered = [...state.appointments];
-            let periodTitle = 'Extrato Geral';
-
-            if (state.financePeriod === 'month') {
-                filtered = filtered.filter(app => app.date && app.date.startsWith(selectedMonth));
-                periodTitle = `Extrato de ${formatMonthLabel(selectedMonth)}`;
-            } else if (state.financePeriod === 'today') {
-                filtered = filtered.filter(app => app.date === todayISO);
-                periodTitle = `Extrato de Hoje (${formatDateBR(todayISO)})`;
-            } else {
-                periodTitle = 'Extrato Completo (Todos os Períodos)';
-            }
-
-            let concludedTotal = 0;
-            let concludedCount = 0;
-            let scheduledTotal = 0;
-            let depositsTotal = 0;
-            let remainingToReceive = 0;
-            let allTimeConcluded = 0;
-
-            state.appointments.forEach(app => {
-                if ((app.status || 'pendente') === 'concluido') {
-                    allTimeConcluded += normalizePriceValue(app.price);
-                }
-            });
-
-            filtered.forEach(app => {
-                const price = normalizePriceValue(app.price);
-                const deposit = normalizePriceValue(app.deposit);
-                const status = app.status || 'pendente';
-
-                depositsTotal += deposit;
-
-                if (status === 'concluido') {
-                    concludedTotal += price;
-                    concludedCount++;
-                } else {
-                    scheduledTotal += price;
-                    remainingToReceive += Math.max(0, price - deposit);
-                }
-            });
-
-            document.getElementById('fin-card-concluded').textContent = formatCurrencyBRL(concludedTotal);
-            document.getElementById('fin-card-concluded-sub').textContent = `${concludedCount} ${concludedCount === 1 ? 'sessão concluída' : 'sessões concluídas'}`;
-            document.getElementById('fin-card-scheduled').textContent = formatCurrencyBRL(scheduledTotal);
-            document.getElementById('fin-card-deposits').textContent = formatCurrencyBRL(depositsTotal);
-            document.getElementById('fin-card-remaining-sub').textContent = `Restante a receber: ${formatCurrencyBRL(remainingToReceive)}`;
-            document.getElementById('fin-card-all-time').textContent = formatCurrencyBRL(allTimeConcluded);
-
-            // Cálculo de repasse sobre concluídos do período
-            const feeValue = concludedTotal * (state.splitPercent / 100);
-            const netValue = Math.max(0, concludedTotal - feeValue);
-            document.getElementById('split-fee-value').textContent = formatCurrencyBRL(feeValue);
-            document.getElementById('split-net-value').textContent = formatCurrencyBRL(netValue);
-
-            // Renderiza extrato
-            const headingEl = document.getElementById('finance-table-heading');
-            const countEl = document.getElementById('finance-table-count');
-            const ledgerEl = document.getElementById('finance-ledger-list');
-
-            const valuedEntries = filtered
-                .filter(app => normalizePriceValue(app.price) > 0 || normalizePriceValue(app.deposit) > 0)
-                .sort((a, b) => {
-                    if (a.date !== b.date) return b.date.localeCompare(a.date);
-                    return b.time.localeCompare(a.time);
-                });
-
-            headingEl.textContent = periodTitle;
-            countEl.textContent = `${valuedEntries.length} ${valuedEntries.length === 1 ? 'lançamento' : 'lançamentos'}`;
-
-            if (valuedEntries.length === 0) {
-                ledgerEl.innerHTML = `
-                    <div class="p-8 rounded-xl bg-dark-950/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">
-                        Nenhum valor registrado neste período. Cadastre valores nos agendamentos para acompanhar o extrato aqui.
-                    </div>
-                `;
-            } else {
-                ledgerEl.innerHTML = valuedEntries.map(app => {
-                    const price = normalizePriceValue(app.price);
-                    const deposit = normalizePriceValue(app.deposit);
-                    const rest = Math.max(0, price - deposit);
-                    const statusKey = app.status || 'pendente';
-                    const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.pendente;
-
-                    return `
-                        <div class="bg-dark-950 border border-dark-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-800 text-center shrink-0">
-                                    <div class="text-xs font-bold text-zinc-200">${formatDateBR(app.date).slice(0, 5)}</div>
-                                    <div class="text-[10px] text-zinc-500">${escapeHTML(app.time)}</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-semibold text-sm text-white truncate">${escapeHTML(app.name)}</span>
-                                        <button type="button" onclick="cycleStatus('${app.id}')"
-                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${statusInfo.classes}">
-                                            ${statusInfo.label}
-                                        </button>
-                                    </div>
-                                    ${app.notes ? `<p class="text-[11px] text-zinc-500 truncate mt-0.5">${escapeHTML(app.notes)}</p>` : ''}
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between sm:justify-end gap-4 text-xs shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80">
-                                ${deposit > 0 ? `
-                                    <div class="text-right">
-                                        <span class="block text-[10px] text-zinc-500">Sinal</span>
-                                        <span class="font-semibold text-sky-400">${formatCurrencyBRL(deposit)}</span>
-                                    </div>
-                                ` : ''}
-                                ${deposit > 0 && statusKey !== 'concluido' ? `
-                                    <div class="text-right">
-                                        <span class="block text-[10px] text-zinc-500">Falta</span>
-                                        <span class="font-semibold text-amber-400">${formatCurrencyBRL(rest)}</span>
-                                    </div>
-                                ` : ''}
-                                <div class="text-right min-w-[85px]">
-                                    <span class="block text-[10px] text-zinc-500">Valor Total</span>
-                                    <span class="text-sm font-bold ${statusKey === 'concluido' ? 'text-emerald-400' : 'text-zinc-200'}">${formatCurrencyBRL(price)}</span>
-                                </div>
-                                <button type="button" onclick="startEdit('${app.id}')"
-                                    class="p-1.5 rounded-lg bg-dark-900 hover:bg-dark-800 border border-dark-800 text-zinc-400 hover:text-white transition-colors"
-                                    title="Editar valores">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            lucide.createIcons();
-        }
-
-        // --- RENDERIZAÇÃO 4: SEÇÃO AJUSTES (MEUS HORÁRIOS) ---
-        function renderSettingsSection() {
-            const gridEl = document.getElementById('custom-hours-grid');
-            if (gridEl) {
-                if (state.quickTimes.length === 0) {
-                    gridEl.innerHTML = `
-                        <div class="col-span-full p-4 rounded-xl bg-dark-950 border border-dashed border-dark-800 text-center text-xs text-zinc-500">
-                            Nenhum horário configurado. Use o campo acima para adicionar seus horários de atendimento.
-                        </div>
-                    `;
-                } else {
-                    gridEl.innerHTML = state.quickTimes.map(time => `
-                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-dark-950 border border-dark-800 text-xs font-semibold text-zinc-200">
-                            <span class="flex items-center gap-1.5">
-                                <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-400"></i>
-                                ${time}
-                            </span>
-                            <button type="button" onclick="removeCustomHour('${time}')"
-                                class="p-1 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                                title="Remover horário ${time}">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            const statusLabel = document.getElementById('settings-sync-status-label');
-            const roomLabel = document.getElementById('settings-sync-room-label');
-            if (statusLabel && roomLabel) {
-                if (syncState.enabled) {
-                    statusLabel.textContent = syncState.lastStatus === 'synced' ? 'Conectado e Sincronizado' : 'Ativo';
-                    statusLabel.className = 'font-semibold text-emerald-400';
-                    roomLabel.textContent = syncState.roomKey || '—';
-                } else {
-                    statusLabel.textContent = 'Apenas Local (Nuvem desativada)';
-                    statusLabel.className = 'font-semibold text-zinc-300';
-                    roomLabel.textContent = '—';
-                }
-            }
-
-            lucide.createIcons();
-        }
-
-        function removeCustomHour(hourStr) {
-            state.quickTimes = state.quickTimes.filter(h => h !== hourStr);
-            saveCustomHours(true);
-            showToast(`Horário ${hourStr} removido.`, 'info');
-        }
-
-        function resetDefaultHours() {
-            state.quickTimes = [...DEFAULT_QUICK_TIMES];
-            saveCustomHours(true);
-            showToast('Horários padrão restaurados!', 'success');
-        }
-
         // --- BACKUP: EXPORTAR E IMPORTAR JSON ---
         function exportBackup() {
-            if (state.appointments.length === 0 && state.pinnedNotes.length === 0 && !state.scratchpadText.trim()) {
-                showToast('Não há dados para exportar.', 'warning');
+            if (state.appointments.length === 0) {
+                showToast('Não há agendamentos para exportar.', 'warning');
                 return;
             }
 
-            const payload = {
-                version: 3,
-                exportedAt: new Date().toISOString(),
-                appointments: state.appointments,
-                pinnedNotes: state.pinnedNotes,
-                scratchpadText: state.scratchpadText,
-                quickTimes: state.quickTimes
-            };
-
-            const dataStr = JSON.stringify(payload, null, 2);
+            const dataStr = JSON.stringify(state.appointments, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
 
             const link = document.createElement('a');
             link.href = url;
-            link.download = `backup-agenda-${getDateOffsetISO(0)}.json`;
+            link.download = `maik-rocha-tattoo-agenda-${getDateOffsetISO(0)}.json`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
 
-            showToast('Backup completo exportado com sucesso!', 'success');
+            showToast('Backup exportado com sucesso!', 'success');
         }
 
         function importBackup(event) {
@@ -2162,49 +1458,53 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const imported = JSON.parse(e.target.result);
-                    const rawAppointments = Array.isArray(imported) ? imported : imported.appointments;
+                    const parsed = JSON.parse(e.target.result);
+                    const imported = Array.isArray(parsed)
+                        ? parsed
+                        : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
 
-                    if (!Array.isArray(rawAppointments)) {
+                    if (!Array.isArray(imported)) {
                         throw new Error('Formato inválido');
                     }
 
-                    const validItems = rawAppointments
-                        .map(sanitizeAppointmentRecord)
-                        .filter(item => item && item.date && item.time && item.name && item.phone);
+                    const validItems = imported.filter(item => item && item.date && item.time && (item.name || item.clientName));
+                    if (validItems.length === 0) {
+                        showToast('Nenhum agendamento válido encontrado no arquivo.', 'error');
+                        return;
+                    }
 
                     const existingIds = new Set(state.appointments.map(a => a.id));
                     let addedCount = 0;
 
-                    validItems.forEach(item => {
-                        if (!existingIds.has(item.id)) {
-                            state.appointments.push(item);
+                    validItems.forEach((item, idx) => {
+                        const targetId = item.id || `apt-imp-${Date.now()}-${idx}`;
+                        if (!existingIds.has(targetId)) {
+                            const depositAmt = typeof item.deposit === 'number'
+                                ? item.deposit
+                                : (typeof item.depositAmount === 'number'
+                                    ? item.depositAmount
+                                    : parseCurrencyToNumber(item.deposit || item.depositAmount));
+                            const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
+                            const rawStatus = item.status || 'pendente';
+
+                            state.appointments.push({
+                                id: targetId,
+                                date: item.date,
+                                time: item.time,
+                                name: item.name || item.clientName || 'Cliente',
+                                phone: applyPhoneMask(item.phone || ''),
+                                price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
+                                depositAmount: depositAmt,
+                                depositPaid: isDepPaid,
+                                notes: item.notes || item.style || '',
+                                status: STATUS_CONFIG[rawStatus] ? rawStatus : 'pendente'
+                            });
+                            existingIds.add(targetId);
                             addedCount++;
                         }
                     });
 
-                    if (!Array.isArray(imported)) {
-                        if (Array.isArray(imported.pinnedNotes)) {
-                            const existingNoteIds = new Set(state.pinnedNotes.map(n => n.id));
-                            imported.pinnedNotes.forEach(note => {
-                                if (note && note.text && !existingNoteIds.has(note.id)) {
-                                    state.pinnedNotes.push(note);
-                                }
-                            });
-                            savePinnedNotes();
-                        }
-                        if (typeof imported.scratchpadText === 'string' && imported.scratchpadText.trim() && !state.scratchpadText.trim()) {
-                            state.scratchpadText = imported.scratchpadText;
-                            document.getElementById('general-scratchpad').value = state.scratchpadText;
-                            localStorage.setItem(SCRATCHPAD_STORAGE_KEY, state.scratchpadText);
-                        }
-                        if (Array.isArray(imported.quickTimes) && imported.quickTimes.length > 0) {
-                            state.quickTimes = imported.quickTimes.filter(h => /^\d{2}:\d{2}$/.test(h));
-                            saveCustomHours(false);
-                        }
-                    }
-
-                    saveAppointments(true);
+                    saveAppointments();
                     renderAll();
                     showToast(`${addedCount} agendamento(s) importado(s) com sucesso!`, 'success');
                 } catch (err) {
@@ -2250,418 +1550,15 @@
             }, 3500);
         }
 
-        // ==========================================================
-        // SINCRONIZAÇÃO AUTOMÁTICA VIA FIREBASE REALTIME DATABASE
-        // ==========================================================
-        const SYNC_CONFIG_STORAGE_KEY = 'pro_agenda_firebase_sync_v1';
-        let syncState = {
-            enabled: false,
-            roomKey: '',
-            config: null,
-            db: null,
-            refPath: '',
-            listenerAttached: false,
-            isApplyingRemote: false,
-            pushTimeout: null,
-            lastStatus: 'local'
-        };
-
-        const FIREBASE_DEFAULT_CONFIG = null;
-        const FIREBASE_DEFAULT_ROOM = '';
-
-        function updateSyncStatusBadge(status, customLabel = '') {
-            syncState.lastStatus = status;
-            const btn = document.getElementById('sync-status-btn');
-            const icon = document.getElementById('sync-status-icon');
-            const text = document.getElementById('sync-status-text');
-            if (!btn || !icon || !text) return;
-
-            const presets = {
-                local: {
-                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors',
-                    iconName: 'cloud-off',
-                    iconCls: 'w-3.5 h-3.5 text-zinc-400',
-                    label: customLabel || 'Local'
-                },
-                connecting: {
-                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-medium text-amber-300 transition-colors',
-                    iconName: 'refresh-cw',
-                    iconCls: 'w-3.5 h-3.5 text-amber-400 animate-spin',
-                    label: customLabel || 'Conectando'
-                },
-                synced: {
-                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs font-medium text-emerald-300 transition-colors',
-                    iconName: 'cloud-check',
-                    iconCls: 'w-3.5 h-3.5 text-emerald-400',
-                    label: customLabel || 'Sincronizado'
-                },
-                offline: {
-                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-medium text-amber-300 transition-colors',
-                    iconName: 'cloud-off',
-                    iconCls: 'w-3.5 h-3.5 text-amber-400',
-                    label: customLabel || 'Offline (Cache)'
-                },
-                error: {
-                    cls: 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium text-rose-300 transition-colors',
-                    iconName: 'cloud-alert',
-                    iconCls: 'w-3.5 h-3.5 text-rose-400',
-                    label: customLabel || 'Erro Sync'
-                }
-            };
-
-            const cfg = presets[status] || presets.local;
-            btn.className = cfg.cls;
-            text.textContent = cfg.label;
-            icon.setAttribute('data-lucide', cfg.iconName);
-            icon.className = cfg.iconCls;
-            if (state.activeSection === 'ajustes') renderSettingsSection();
-            lucide.createIcons();
-        }
-
-        function parseFirebaseConfigInput(rawInput) {
-            if (!rawInput) return null;
-            if (typeof rawInput === 'object') return rawInput;
-            let trimmed = String(rawInput).trim();
-            if (!trimmed) return null;
-
-            const match = trimmed.match(/\{[\s\S]*\}/);
-            if (match) {
-                trimmed = match[0];
-            }
-
-            try {
-                return JSON.parse(trimmed);
-            } catch (_) {
-                const normalized = trimmed
-                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-                    .replace(/'/g, '"')
-                    .replace(/,\s*([}\]])/g, '$1');
-                return JSON.parse(normalized);
-            }
-        }
-
-        function sanitizeRoomKey(rawKey) {
-            return String(rawKey || '')
-                .trim()
-                .toLowerCase()
-                .replace(/[^a-z0-9_-]/g, '-')
-                .replace(/-+/g, '-')
-                .replace(/^-|-$/g, '');
-        }
-
-        function loadFirebaseCompatSDK() {
-            return new Promise((resolve, reject) => {
-                if (window.firebase && window.firebase.database) {
-                    resolve(window.firebase);
-                    return;
-                }
-
-                const existing = document.getElementById('firebase-compat-app-sdk');
-                if (existing) {
-                    existing.addEventListener('load', () => {
-                        if (window.firebase && window.firebase.database) resolve(window.firebase);
-                        else reject(new Error('SDK do Firebase indisponível'));
-                    });
-                    existing.addEventListener('error', () => reject(new Error('Falha ao carregar Firebase SDK')));
-                    return;
-                }
-
-                const appScript = document.createElement('script');
-                appScript.id = 'firebase-compat-app-sdk';
-                appScript.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
-                appScript.onload = () => {
-                    const dbScript = document.createElement('script');
-                    dbScript.id = 'firebase-compat-db-sdk';
-                    dbScript.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
-                    dbScript.onload = () => {
-                        if (window.firebase && window.firebase.database) resolve(window.firebase);
-                        else reject(new Error('Firebase Database não carregou'));
-                    };
-                    dbScript.onerror = () => reject(new Error('Falha ao carregar Firebase Database'));
-                    document.head.appendChild(dbScript);
-                };
-                appScript.onerror = () => reject(new Error('Falha ao carregar Firebase App'));
-                document.head.appendChild(appScript);
-            });
-        }
-
-        async function initCloudSync(showConnectedToast = false) {
-            let savedRaw = localStorage.getItem(SYNC_CONFIG_STORAGE_KEY);
-            let parsedSaved = null;
-            if (savedRaw) {
-                try { parsedSaved = JSON.parse(savedRaw); } catch (_) {}
-            }
-
-            const config = parsedSaved?.config || FIREBASE_DEFAULT_CONFIG;
-            const roomKey = sanitizeRoomKey(parsedSaved?.roomKey || FIREBASE_DEFAULT_ROOM);
-            const enabled = parsedSaved ? Boolean(parsedSaved.enabled) : Boolean(config && roomKey);
-
-            if (!enabled || !config || !config.databaseURL || !roomKey) {
-                syncState.enabled = false;
-                updateSyncStatusBadge('local');
-                return;
-            }
-
-            syncState.enabled = true;
-            syncState.config = config;
-            syncState.roomKey = roomKey;
-            syncState.refPath = `agendas/${roomKey}`;
-            updateSyncStatusBadge('connecting');
-
-            try {
-                const fb = await loadFirebaseCompatSDK();
-                const appName = `agenda-sync-${roomKey}`;
-                let appInstance;
-                try {
-                    appInstance = fb.app(appName);
-                } catch (_) {
-                    appInstance = fb.initializeApp(config, appName);
-                }
-
-                const db = fb.database(appInstance);
-                syncState.db = db;
-
-                const ref = db.ref(syncState.refPath);
-
-                db.ref('.info/connected').on('value', (snap) => {
-                    const isOnline = Boolean(snap.val());
-                    if (isOnline && syncState.enabled) {
-                        updateSyncStatusBadge('synced');
-                    } else if (syncState.enabled) {
-                        updateSyncStatusBadge('offline');
-                    }
-                });
-
-                if (!syncState.listenerAttached) {
-                    syncState.listenerAttached = true;
-                    ref.on('value', (snapshot) => {
-                        applyRemoteCloudData(snapshot.val());
-                        if (syncState.enabled) {
-                            updateSyncStatusBadge('synced');
-                        }
-                    }, (err) => {
-                        console.error('Erro no listener do Firebase:', err);
-                        updateSyncStatusBadge('error');
-                    });
-                }
-
-                const initialSnap = await ref.once('value');
-                if (!initialSnap.exists() && (state.appointments.length > 0 || state.pinnedNotes.length > 0 || state.scratchpadText.trim())) {
-                    pushStateToCloud(true);
-                }
-
-                updateSyncStatusBadge('synced');
-                if (showConnectedToast) {
-                    showToast(`Sincronização ativa na sala "${roomKey}"!`, 'success');
-                }
-            } catch (err) {
-                console.error('Falha ao conectar ao Firebase:', err);
-                updateSyncStatusBadge('error');
-                if (showConnectedToast) {
-                    showToast('Não foi possível conectar ao Firebase. Verifique a configuração e as regras.', 'error');
-                }
-            }
-        }
-
-        function applyRemoteCloudData(remoteData) {
-            if (!remoteData || typeof remoteData !== 'object') return;
-
-            syncState.isApplyingRemote = true;
-            try {
-                let changed = false;
-
-                if (Array.isArray(remoteData.appointments)) {
-                    const sanitizedRemoteApps = remoteData.appointments
-                        .map(sanitizeAppointmentRecord)
-                        .filter(item => item && item.date && item.time && item.name);
-
-                    const localSerialized = JSON.stringify(state.appointments);
-                    const remoteSerialized = JSON.stringify(sanitizedRemoteApps);
-                    if (localSerialized !== remoteSerialized) {
-                        state.appointments = sanitizedRemoteApps;
-                        localStorage.setItem(STORAGE_KEY, remoteSerialized);
-                        localStorage.setItem(BACKUP_STORAGE_KEY, remoteSerialized);
-                        changed = true;
-                    }
-                }
-
-                if (Array.isArray(remoteData.pinnedNotes)) {
-                    const localNotesStr = JSON.stringify(state.pinnedNotes);
-                    const remoteNotesStr = JSON.stringify(remoteData.pinnedNotes);
-                    if (localNotesStr !== remoteNotesStr) {
-                        state.pinnedNotes = remoteData.pinnedNotes;
-                        localStorage.setItem(PINNED_NOTES_STORAGE_KEY, remoteNotesStr);
-                        changed = true;
-                    }
-                }
-
-                if (typeof remoteData.scratchpadText === 'string' && remoteData.scratchpadText !== state.scratchpadText) {
-                    state.scratchpadText = remoteData.scratchpadText;
-                    localStorage.setItem(SCRATCHPAD_STORAGE_KEY, state.scratchpadText);
-                    const padEl = document.getElementById('general-scratchpad');
-                    if (padEl && document.activeElement !== padEl) {
-                        padEl.value = state.scratchpadText;
-                    }
-                    changed = true;
-                }
-
-                if (Array.isArray(remoteData.quickTimes) && remoteData.quickTimes.length > 0) {
-                    const validHours = remoteData.quickTimes.filter(h => /^\d{2}:\d{2}$/.test(h)).sort();
-                    if (JSON.stringify(validHours) !== JSON.stringify(state.quickTimes)) {
-                        state.quickTimes = validHours;
-                        localStorage.setItem(CUSTOM_HOURS_STORAGE_KEY, JSON.stringify(validHours));
-                        renderQuickTimeChips();
-                        changed = true;
-                    }
-                }
-
-                if (changed) {
-                    renderAll();
-                    checkScheduleConflict();
-                } else {
-                    updateStats();
-                    updateClientAutocomplete();
-                }
-            } finally {
-                syncState.isApplyingRemote = false;
-            }
-        }
-
-        function pushStateToCloud(immediate = false) {
-            if (!syncState.enabled || !syncState.db || !syncState.refPath || syncState.isApplyingRemote) {
-                return;
-            }
-
-            const doPush = () => {
-                const payload = {
-                    updatedAt: new Date().toISOString(),
-                    appointments: state.appointments,
-                    pinnedNotes: state.pinnedNotes,
-                    scratchpadText: state.scratchpadText,
-                    quickTimes: state.quickTimes
-                };
-
-                syncState.db.ref(syncState.refPath).set(payload)
-                    .then(() => {
-                        if (syncState.enabled) updateSyncStatusBadge('synced');
-                    })
-                    .catch((err) => {
-                        console.error('Erro ao enviar dados para o Firebase:', err);
-                        if (syncState.enabled) updateSyncStatusBadge('offline');
-                    });
-            };
-
-            if (immediate) {
-                doPush();
-                return;
-            }
-
-            clearTimeout(syncState.pushTimeout);
-            syncState.pushTimeout = setTimeout(doPush, 250);
-        }
-
-        function openSyncModal() {
-            let saved = null;
-            try {
-                saved = JSON.parse(localStorage.getItem(SYNC_CONFIG_STORAGE_KEY) || 'null');
-            } catch (_) {}
-
-            document.getElementById('sync-room-key').value = saved?.roomKey || syncState.roomKey || '';
-            const cfgObj = saved?.config || syncState.config;
-            document.getElementById('sync-firebase-config').value = cfgObj ? JSON.stringify(cfgObj, null, 2) : '';
-
-            const modal = document.getElementById('sync-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeSyncModal() {
-            const modal = document.getElementById('sync-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function saveAndConnectSync() {
-            const roomRaw = document.getElementById('sync-room-key').value;
-            const cfgRaw = document.getElementById('sync-firebase-config').value;
-
-            const roomKey = sanitizeRoomKey(roomRaw);
-            if (!roomKey) {
-                showToast('Informe um código privado da agenda (ex: minha-agenda-cliente).', 'warning');
-                document.getElementById('sync-room-key').focus();
-                return;
-            }
-
-            let parsedConfig;
-            try {
-                parsedConfig = parseFirebaseConfigInput(cfgRaw);
-            } catch (_) {
-                showToast('Configuração do Firebase inválida. Cole o objeto firebaseConfig completo.', 'error');
-                document.getElementById('sync-firebase-config').focus();
-                return;
-            }
-
-            if (!parsedConfig || !parsedConfig.databaseURL) {
-                showToast('O firebaseConfig precisa conter "databaseURL" do Realtime Database.', 'error');
-                document.getElementById('sync-firebase-config').focus();
-                return;
-            }
-
-            if (syncState.db && syncState.refPath && syncState.listenerAttached) {
-                try { syncState.db.ref(syncState.refPath).off(); } catch (_) {}
-                syncState.listenerAttached = false;
-            }
-
-            localStorage.setItem(SYNC_CONFIG_STORAGE_KEY, JSON.stringify({
-                enabled: true,
-                roomKey,
-                config: parsedConfig
-            }));
-
-            closeSyncModal();
-            await initCloudSync(true);
-        }
-
-        function disableCloudSync() {
-            if (syncState.db && syncState.refPath && syncState.listenerAttached) {
-                try { syncState.db.ref(syncState.refPath).off(); } catch (_) {}
-            }
-            syncState.enabled = false;
-            syncState.listenerAttached = false;
-
-            let saved = null;
-            try { saved = JSON.parse(localStorage.getItem(SYNC_CONFIG_STORAGE_KEY) || 'null'); } catch (_) {}
-            localStorage.setItem(SYNC_CONFIG_STORAGE_KEY, JSON.stringify({
-                enabled: false,
-                roomKey: saved?.roomKey || syncState.roomKey || '',
-                config: saved?.config || syncState.config || null
-            }));
-
-            updateSyncStatusBadge('local');
-            closeSyncModal();
-            showToast('Sincronização na nuvem desativada. Usando apenas armazenamento local.', 'info');
-        }
-
         // --- SEGURANÇA XSS ---
         function escapeHTML(str) {
-            return String(str).replace(/[&<>'"]/g, tag => ({
+            return String(str || '').replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;',
                 '<': '&lt;',
                 '>': '&gt;',
                 "'": '&#39;',
                 '"': '&quot;'
             }[tag]));
-        }
-    </script>
-
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js').catch((err) => {
-                    console.warn('Falha ao registrar Service Worker:', err);
-                });
-            });
         }
     </script>
 </body>
