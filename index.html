@@ -95,12 +95,12 @@
                     <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
                     <span class="hidden sm:inline">Exportar</span>
                 </button>
-                <label title="Importar arquivo de backup (.json)"
+                <button type="button" id="import-backup-btn" title="Importar arquivo de backup (.json)"
                     class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors cursor-pointer">
                     <i data-lucide="upload" class="w-3.5 h-3.5 text-zinc-400"></i>
                     <span class="hidden sm:inline">Importar</span>
-                    <input type="file" id="import-backup-input" accept=".json" class="hidden" onchange="importBackup(event)">
-                </label>
+                </button>
+                <input type="file" id="import-backup-input" accept=".json,application/json,text/plain" class="hidden">
             </div>
         </div>
 
@@ -789,16 +789,16 @@
                 });
             }
 
-            const monthPicker = document.getElementById('finance-month-picker');
-            if (monthPicker) {
-                monthPicker.addEventListener('change', (e) => {
-                    if (e.target.value) {
-                        state.financeMonth = e.target.value;
-                        state.financePeriod = 'month';
-                        updateFinancePeriodButtons();
-                        renderFinanceSection();
-                    }
+            const importInput = document.getElementById('import-backup-input');
+            const importBtn = document.getElementById('import-backup-btn');
+            if (importBtn && importInput) {
+                importBtn.addEventListener('click', () => {
+                    importInput.value = '';
+                    importInput.click();
                 });
+            }
+            if (importInput) {
+                importInput.addEventListener('change', importBackup);
             }
 
             document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
@@ -825,6 +825,20 @@
 
             renderAll();
         }
+        window.switchMainTab = switchMainTab;
+        window.setFilterMode = setFilterMode;
+        window.setFinancePeriod = setFinancePeriod;
+        window.exportBackup = exportBackup;
+        window.exportMonthValuesOnly = exportMonthValuesOnly;
+        window.exportDayAllEntries = exportDayAllEntries;
+        window.exportMonthAllEntries = exportMonthAllEntries;
+        window.cancelEdit = cancelEdit;
+        window.clearSearch = clearSearch;
+        window.selectQuickTime = selectQuickTime;
+        window.quickScheduleClient = quickScheduleClient;
+        window.startEdit = startEdit;
+        window.cycleStatus = cycleStatus;
+        window.requestDelete = requestDelete;
 
         // --- RENDERIZAÇÃO DA ABA CLIENTES ---
         function renderClientsList() {
@@ -833,11 +847,12 @@
 
             const map = new Map();
             state.appointments.forEach(app => {
-                const key = (app.phone || '').replace(/\D/g, '') || app.name.toLowerCase();
+                const cleanPhone = (app.phone || '').replace(/\D/g, '');
+                const key = (app.name || '').trim().toLowerCase() + '|' + cleanPhone;
                 if (!map.has(key)) {
                     map.set(key, {
-                        name: app.name,
-                        phone: app.phone,
+                        name: app.name || 'Cliente',
+                        phone: app.phone || '',
                         visits: 0,
                         lastDate: app.date
                     });
