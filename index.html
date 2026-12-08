@@ -2143,7 +2143,7 @@
             }
 
             // Documento compartilhado pela chave/código da agenda para permitir uso entre celular e computador
-            syncDocRef = doc(db, 'artifacts', appId, 'public', 'data', `agenda_rooms_${roomCode}`);
+            syncDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'agenda_rooms', roomCode);
 
             try {
                 updateSyncBadge('syncing', 'Sincronizando...');
