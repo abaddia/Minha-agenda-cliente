@@ -229,6 +229,32 @@
                             </div>
                         </div>
 
+                        <!-- Forma de Pagamento -->
+                        <div class="space-y-1.5">
+                            <label for="input-payment-method" class="flex items-center justify-between text-xs font-medium text-zinc-300">
+                                <span>Forma de Pagamento</span>
+                                <span class="text-[11px] font-normal text-zinc-500">Pix / Cartão / Dinheiro</span>
+                            </label>
+                            <div class="grid grid-cols-3 gap-2" id="payment-method-pills">
+                                <button type="button" data-payment-method="pix" onclick="selectPaymentMethod('pix')"
+                                    class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
+                                    <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>Pix</span>
+                                </button>
+                                <button type="button" data-payment-method="cartao" onclick="selectPaymentMethod('cartao')"
+                                    class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
+                                    <i data-lucide="credit-card" class="w-3.5 h-3.5 text-sky-400"></i>
+                                    <span>Cartão</span>
+                                </button>
+                                <button type="button" data-payment-method="dinheiro" onclick="selectPaymentMethod('dinheiro')"
+                                    class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
+                                    <i data-lucide="banknote" class="w-3.5 h-3.5 text-amber-400"></i>
+                                    <span>Dinheiro</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="input-payment-method" value="pix">
+                        </div>
+
                         <!-- Sinal Pago -->
                         <div class="p-3 rounded-xl bg-dark-950 border border-dark-800 space-y-3">
                             <div class="flex items-center justify-between">
@@ -440,6 +466,69 @@
                 </div>
             </div>
 
+            <!-- Resumo por Forma de Pagamento (Pix, Cartão e Dinheiro) -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Entradas por Forma de Pagamento</h3>
+                        <p id="fin-payment-subtitle" class="text-xs text-zinc-400">Detalhamento de Pix, Cartão e Dinheiro no período selecionado</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1 bg-dark-950 p-1 rounded-xl border border-dark-800">
+                        <button type="button" data-pay-filter="all" onclick="setPaymentFilter('all')"
+                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white">
+                            Todos
+                        </button>
+                        <button type="button" data-pay-filter="pix" onclick="setPaymentFilter('pix')"
+                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            Pix
+                        </button>
+                        <button type="button" data-pay-filter="cartao" onclick="setPaymentFilter('cartao')"
+                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            Cartão
+                        </button>
+                        <button type="button" data-pay-filter="dinheiro" onclick="setPaymentFilter('dinheiro')"
+                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            Dinheiro
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-dark-950 border border-emerald-500/20 rounded-xl p-3.5 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-medium text-emerald-400 uppercase tracking-wider">Pix</span>
+                            <p id="fin-pay-pix-total" class="text-lg font-bold text-white mt-0.5">R$ 0,00</p>
+                            <span id="fin-pay-pix-count" class="text-[11px] text-zinc-500">0 lançamentos</span>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-dark-950 border border-sky-500/20 rounded-xl p-3.5 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-medium text-sky-400 uppercase tracking-wider">Cartão</span>
+                            <p id="fin-pay-cartao-total" class="text-lg font-bold text-white mt-0.5">R$ 0,00</p>
+                            <span id="fin-pay-cartao-count" class="text-[11px] text-zinc-500">0 lançamentos</span>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                            <i data-lucide="credit-card" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-dark-950 border border-amber-500/20 rounded-xl p-3.5 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-medium text-amber-400 uppercase tracking-wider">Dinheiro</span>
+                            <p id="fin-pay-dinheiro-total" class="text-lg font-bold text-white mt-0.5">R$ 0,00</p>
+                            <span id="fin-pay-dinheiro-count" class="text-[11px] text-zinc-500">0 lançamentos</span>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                            <i data-lucide="banknote" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Extrato Detalhado por Tatuagem -->
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -529,8 +618,46 @@
             editingId: null,
             pendingDeleteId: null,
             financePeriod: 'month',
-            financeMonth: ''
+            financeMonth: '',
+            paymentFilter: 'all'
         };
+
+        const PAYMENT_LABELS = {
+            pix: 'Pix',
+            cartao: 'Cartão',
+            dinheiro: 'Dinheiro'
+        };
+
+        function normalizePaymentMethod(rawMethod) {
+            const val = String(rawMethod || '').toLowerCase().trim();
+            if (val.includes('cart') || val.includes('card') || val.includes('crédit') || val.includes('débit')) return 'cartao';
+            if (val.includes('dinh') || val.includes('cash') || val.includes('espéc')) return 'dinheiro';
+            return 'pix';
+        }
+
+        function selectPaymentMethod(method) {
+            const normalized = normalizePaymentMethod(method);
+            const hiddenInput = document.getElementById('input-payment-method');
+            if (hiddenInput) hiddenInput.value = normalized;
+
+            document.querySelectorAll('.payment-method-btn').forEach(btn => {
+                const isSelected = btn.dataset.paymentMethod === normalized;
+                btn.className = isSelected
+                    ? 'payment-method-btn px-3 py-2 rounded-xl bg-brand-600/20 border border-brand-500 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm'
+                    : 'payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5';
+            });
+        }
+
+        function setPaymentFilter(filter) {
+            state.paymentFilter = ['all', 'pix', 'cartao', 'dinheiro'].includes(filter) ? filter : 'all';
+            document.querySelectorAll('.pay-filter-btn').forEach(btn => {
+                const isActive = btn.dataset.payFilter === state.paymentFilter;
+                btn.className = isActive
+                    ? 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
+                    : 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
+            });
+            renderFinanceSection();
+        }
 
         // --- INICIALIZAÇÃO ---
         document.addEventListener('DOMContentLoaded', () => {
@@ -579,6 +706,7 @@
                                 phone: item.phone || '',
                                 price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
                                 depositAmount: depositAmt,
+                                paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
                                 notes: item.notes || item.style || '',
                                 depositPaid: isDepPaid,
                                 status: STATUS_CONFIG[item.status] ? item.status : 'pendente'
@@ -644,6 +772,7 @@
         function initDefaultFormValues() {
             const todayISO = getDateOffsetISO(0);
             document.getElementById('input-date').value = todayISO;
+            selectPaymentMethod('pix');
             state.financeMonth = todayISO.slice(0, 7);
             const monthPicker = document.getElementById('finance-month-picker');
             if (monthPicker) {
@@ -828,6 +957,8 @@
         window.switchMainTab = switchMainTab;
         window.setFilterMode = setFilterMode;
         window.setFinancePeriod = setFinancePeriod;
+        window.selectPaymentMethod = selectPaymentMethod;
+        window.setPaymentFilter = setPaymentFilter;
         window.exportBackup = exportBackup;
         window.exportMonthValuesOnly = exportMonthValuesOnly;
         window.exportDayAllEntries = exportDayAllEntries;
@@ -975,18 +1106,45 @@
             document.getElementById('fin-card-net-month').textContent = formatCurrencyBRL(netMonth);
             document.getElementById('fin-card-net-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(netDay)}`;
 
-            let filtered = [...state.appointments];
+            let periodBaseEntries = [...state.appointments];
             let periodTitle = 'Extrato Geral';
 
             if (state.financePeriod === 'month') {
-                filtered = filtered.filter(app => app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido');
+                periodBaseEntries = periodBaseEntries.filter(app => app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido');
                 periodTitle = `Extrato do Mês - Concluídos (${formatMonthLabel(selectedMonth)})`;
             } else if (state.financePeriod === 'today') {
-                filtered = filtered.filter(app => app.date === todayISO && app.status === 'concluido');
+                periodBaseEntries = periodBaseEntries.filter(app => app.date === todayISO && app.status === 'concluido');
                 periodTitle = `Extrato de Hoje - Concluídos (${formatDateBR(todayISO)})`;
             } else {
-                filtered = filtered.filter(app => app.status === 'concluido');
+                periodBaseEntries = periodBaseEntries.filter(app => app.status === 'concluido');
                 periodTitle = 'Extrato Completo - Concluídos (Todos os Períodos)';
+            }
+
+            const paymentTotals = {
+                pix: { total: 0, count: 0 },
+                cartao: { total: 0, count: 0 },
+                dinheiro: { total: 0, count: 0 }
+            };
+
+            periodBaseEntries.forEach(app => {
+                const price = normalizePriceValue(app.price);
+                if (price <= 0) return;
+                const method = normalizePaymentMethod(app.paymentMethod);
+                paymentTotals[method].total += price;
+                paymentTotals[method].count += 1;
+            });
+
+            document.getElementById('fin-pay-pix-total').textContent = formatCurrencyBRL(paymentTotals.pix.total);
+            document.getElementById('fin-pay-pix-count').textContent = `${paymentTotals.pix.count} ${paymentTotals.pix.count === 1 ? 'lançamento' : 'lançamentos'}`;
+            document.getElementById('fin-pay-cartao-total').textContent = formatCurrencyBRL(paymentTotals.cartao.total);
+            document.getElementById('fin-pay-cartao-count').textContent = `${paymentTotals.cartao.count} ${paymentTotals.cartao.count === 1 ? 'lançamento' : 'lançamentos'}`;
+            document.getElementById('fin-pay-dinheiro-total').textContent = formatCurrencyBRL(paymentTotals.dinheiro.total);
+            document.getElementById('fin-pay-dinheiro-count').textContent = `${paymentTotals.dinheiro.count} ${paymentTotals.dinheiro.count === 1 ? 'lançamento' : 'lançamentos'}`;
+
+            let filtered = [...periodBaseEntries];
+            if (state.paymentFilter !== 'all') {
+                filtered = filtered.filter(app => normalizePaymentMethod(app.paymentMethod) === state.paymentFilter);
+                periodTitle += ` • ${PAYMENT_LABELS[state.paymentFilter]}`;
             }
 
             const headingEl = document.getElementById('finance-table-heading');
@@ -1017,6 +1175,8 @@
                     const artistNet = Math.max(0, price - studioCut);
                     const statusKey = app.status || 'pendente';
                     const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.pendente;
+                    const payMethod = normalizePaymentMethod(app.paymentMethod);
+                    const payLabel = PAYMENT_LABELS[payMethod];
 
                     return `
                         <div class="bg-dark-950 border border-dark-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1028,6 +1188,9 @@
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="font-semibold text-sm text-white truncate">${escapeHTML(app.name)}</span>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700">
+                                            ${escapeHTML(payLabel)}
+                                        </span>
                                         <button type="button" onclick="cycleStatus('${app.id}')"
                                             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${statusInfo.classes}">
                                             ${statusInfo.label}
@@ -1093,6 +1256,7 @@
             const nameVal = document.getElementById('input-name').value.trim();
             const phoneVal = document.getElementById('input-phone').value.trim();
             const priceNum = parseCurrencyToNumber(document.getElementById('input-price').value);
+            const paymentMethod = normalizePaymentMethod(document.getElementById('input-payment-method').value);
             const depositAmt = parseCurrencyToNumber(document.getElementById('input-deposit-amount').value);
             const depositPaid = document.getElementById('input-deposit-paid').checked || depositAmt > 0;
             const notesVal = document.getElementById('input-notes').value.trim();
@@ -1135,6 +1299,7 @@
                         name: nameVal,
                         phone: phoneVal,
                         price: priceNum,
+                        paymentMethod,
                         depositAmount: depositAmt,
                         depositPaid,
                         status: updatedStatus,
@@ -1155,6 +1320,7 @@
                 name: nameVal,
                 phone: phoneVal,
                 price: priceNum,
+                paymentMethod,
                 depositAmount: depositAmt,
                 depositPaid,
                 notes: notesVal,
@@ -1183,6 +1349,7 @@
             document.getElementById('input-name').value = app.name || '';
             document.getElementById('input-phone').value = applyPhoneMask(app.phone || '');
             document.getElementById('input-price').value = Number(app.price) > 0 ? formatCurrencyBRL(app.price) : '';
+            selectPaymentMethod(app.paymentMethod);
             const existingDeposit = normalizePriceValue(app.depositAmount);
             document.getElementById('input-deposit-amount').value = existingDeposit > 0 ? formatCurrencyBRL(existingDeposit) : '';
             document.getElementById('input-deposit-paid').checked = Boolean(app.depositPaid) || existingDeposit > 0 || app.status === 'sinal_pago';
@@ -1583,18 +1750,20 @@
             }
 
             const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-            const header = ['Data', 'Hora', 'Cliente', 'Telefone', 'Status', 'Valor Tattoo', 'Sinal Pago', '30% Estúdio', 'Seu 70%', 'Observações'].map(escapeCSV).join(';');
+            const header = ['Data', 'Hora', 'Cliente', 'Telefone', 'Pagamento', 'Status', 'Valor Tattoo', 'Sinal Pago', '30% Estúdio', 'Seu 70%', 'Observações'].map(escapeCSV).join(';');
             const rows = monthEntries.map(item => {
                 const price = normalizePriceValue(item.price);
                 const deposit = normalizePriceValue(item.depositAmount);
                 const studio = price * 0.30;
                 const net = Math.max(0, price - studio);
                 const statusLabel = (STATUS_CONFIG[item.status] && STATUS_CONFIG[item.status].label) || item.status || 'Pendente';
+                const payLabel = PAYMENT_LABELS[normalizePaymentMethod(item.paymentMethod)];
                 return [
                     formatDateBR(item.date),
                     item.time,
                     item.name,
                     item.phone,
+                    payLabel,
                     statusLabel,
                     price.toFixed(2).replace('.', ','),
                     deposit.toFixed(2).replace('.', ','),
@@ -1674,6 +1843,7 @@
                                 name: String(item.name || item.clientName || 'Cliente').trim(),
                                 phone: applyPhoneMask(item.phone || ''),
                                 price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
+                                paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
                                 depositAmount: depositAmt,
                                 depositPaid: isDepPaid,
                                 notes: String(item.notes || item.style || ''),
