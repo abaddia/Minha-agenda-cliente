@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maik Rocha Tattoo - Agenda</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
@@ -66,72 +63,6 @@
         </div>
     </div>
 
-    <!-- Cabeçalho Superior -->
-    <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
-                    <i data-lucide="calendar-days" class="w-5 h-5 text-white"></i>
-                </div>
-                <div>
-                    <h1 class="font-semibold text-base sm:text-lg tracking-tight text-white leading-tight">Maik Rocha Tattoo</h1>
-                    <p id="header-today-label" class="text-xs text-zinc-400">Agenda</p>
-                </div>
-            </div>
-
-            <!-- Contadores Rápidos e Backup -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button type="button" id="sync-status-badge" onclick="openSyncModal()" title="Configurar sincronização entre celular e computador"
-                    class="flex items-center gap-1.5 bg-dark-950 hover:bg-dark-800 border border-dark-800 px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 transition-colors cursor-pointer">
-                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
-                    <span id="sync-status-text" class="hidden sm:inline">Sincronizar</span>
-                </button>
-
-                <div class="hidden md:flex items-center gap-2 bg-dark-950 border border-dark-800 px-3 py-1.5 rounded-xl text-xs">
-                    <span class="text-zinc-400">Hoje:</span>
-                    <span id="stat-today" class="font-bold text-brand-400">0</span>
-                    <span class="text-dark-700 mx-1">|</span>
-                    <span class="text-zinc-400">Próximos:</span>
-                    <span id="stat-upcoming" class="font-bold text-emerald-400">0</span>
-                </div>
-
-                <!-- Botões de Backup -->
-                <button type="button" onclick="exportBackup()" title="Exportar backup dos agendamentos (.json)"
-                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
-                    <span class="hidden sm:inline">Exportar</span>
-                </button>
-                <button type="button" id="import-backup-btn" title="Importar arquivo de backup (.json)"
-                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors cursor-pointer">
-                    <i data-lucide="upload" class="w-3.5 h-3.5 text-zinc-400"></i>
-                    <span class="hidden sm:inline">Importar</span>
-                </button>
-                <input type="file" id="import-backup-input" accept=".json,application/json,text/plain" class="hidden">
-            </div>
-        </div>
-
-        <!-- Barra de Abas Principais -->
-        <nav aria-label="Navegação principal" class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
-            <div class="grid grid-cols-3 gap-1.5 bg-dark-950 p-1 rounded-xl border border-dark-800">
-                <button type="button" data-main-tab="agenda" onclick="switchMainTab('agenda')"
-                    class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-dark-800 text-white shadow-sm">
-                    <i data-lucide="calendar" class="w-4 h-4 text-brand-400"></i>
-                    <span>Agenda</span>
-                </button>
-                <button type="button" data-main-tab="clientes" onclick="switchMainTab('clientes')"
-                    class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>Clientes</span>
-                </button>
-                <button type="button" data-main-tab="financeiro" onclick="switchMainTab('financeiro')"
-                    class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                    <i data-lucide="wallet" class="w-4 h-4"></i>
-                    <span>Financeiro</span>
-                </button>
-            </div>
-        </nav>
-    </header>
-
     <!-- Modal de Sincronização Entre Dispositivos -->
     <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="bg-dark-900 border border-dark-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -155,31 +86,26 @@
                     Código da sua Agenda
                 </label>
                 <div class="flex gap-2">
-                    <input type="text" id="sync-room-code-input" placeholder="Ex: maik-tattoo-2026"
-                        class="flex-1 px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
-                    <button type="button" onclick="generateNewSyncCode()" title="Gerar novo código"
-                        class="px-3 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-200">
+                    <input type="text" id="sync-room-code-input" placeholder="Ex: maik-tattoo-2026" class="flex-1 px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
+                    <button type="button" onclick="generateNewSyncCode()" class="px-3 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-200">
                         Gerar
                     </button>
                 </div>
                 <p class="text-[11px] text-zinc-500">
-                    Digite esse mesmo código no seu celular para puxar e atualizar os mesmos agendamentos.
+                    Digite esse mesmo código no celular e no computador para manter tudo igual em tempo real.
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800">
-                <button type="button" onclick="copySyncCode()"
-                    class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-200 flex items-center gap-1.5">
+                <button type="button" onclick="copySyncCode()" class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-200 flex items-center gap-1.5">
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                     <span>Copiar código</span>
                 </button>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeSyncModal()"
-                        class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-xs font-medium text-zinc-300">
+                    <button type="button" onclick="closeSyncModal()" class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-xs font-medium text-zinc-300">
                         Fechar
                     </button>
-                    <button type="button" onclick="saveAndConnectSyncCode()"
-                        class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-semibold text-white shadow-lg shadow-brand-600/20">
+                    <button type="button" onclick="saveAndConnectSyncCode()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-semibold text-white shadow-lg shadow-brand-600/20">
                         Conectar e Sincronizar
                     </button>
                 </div>
@@ -187,20 +113,75 @@
         </div>
     </div>
 
+    <!-- Cabeçalho Superior -->
+    <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
+                    <i data-lucide="calendar-days" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-semibold text-base sm:text-lg tracking-tight text-white leading-tight">Maik Rocha Tattoo</h1>
+                    <p id="header-today-label" class="text-xs text-zinc-400">Agenda</p>
+                </div>
+            </div>
+
+            <!-- Status de Sincronização, Contadores e Backup -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" id="sync-status-badge" onclick="openSyncModal()" title="Configurar sincronização entre celular e computador" class="flex items-center gap-1.5 bg-dark-950 hover:bg-dark-800 border border-dark-800 px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 transition-colors cursor-pointer">
+                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="sync-status-text" class="hidden sm:inline">Conectando...</span>
+                </button>
+
+                <div class="hidden md:flex items-center gap-2 bg-dark-950 border border-dark-800 px-3 py-1.5 rounded-xl text-xs">
+                    <span class="text-zinc-400">Hoje:</span>
+                    <span id="stat-today" class="font-bold text-brand-400">0</span>
+                    <span class="text-zinc-700 mx-1">|</span>
+                    <span class="text-zinc-400">Próximos:</span>
+                    <span id="stat-upcoming" class="font-bold text-emerald-400">0</span>
+                </div>
+
+                <button type="button" onclick="exportBackup()" title="Exportar backup dos agendamentos (.json)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span class="hidden sm:inline">Exportar</span>
+                </button>
+                <button type="button" id="import-backup-btn" title="Importar arquivo de backup (.json)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span class="hidden sm:inline">Importar</span>
+                </button>
+                <input type="file" id="import-backup-input" accept=".json,application/json,text/plain" class="hidden">
+            </div>
+        </div>
+
+        <!-- Barra de Abas Principais -->
+        <nav aria-label="Navegação principal" class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+            <div class="grid grid-cols-3 gap-1.5 bg-dark-950 p-1 rounded-xl border border-dark-800">
+                <button type="button" data-main-tab="agenda" onclick="switchMainTab('agenda')" class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-dark-800 text-white shadow-sm">
+                    <i data-lucide="calendar" class="w-4 h-4 text-brand-400"></i>
+                    <span>Agenda</span>
+                </button>
+                <button type="button" data-main-tab="clientes" onclick="switchMainTab('clientes')" class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Clientes</span>
+                </button>
+                <button type="button" data-main-tab="financeiro" onclick="switchMainTab('financeiro')" class="main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>Financeiro</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
     <!-- Conteúdo Principal -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-        <!-- ========================================================== -->
-        <!-- ABA 1: AGENDA (SOMENTE AGENDAMENTOS DO DIA / FILTROS)      -->
-        <!-- ========================================================== -->
+        <!-- ABA 1: AGENDA -->
         <div id="tab-agenda" class="main-tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-            <!-- COLUNA ESQUERDA: FORMULÁRIO RÁPIDO (NOVO / EDITAR CLIENTE) -->
             <aside class="lg:col-span-5 lg:sticky lg:top-32">
                 <div id="form-card" class="bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-xl transition-all">
                     <div class="flex items-center justify-between mb-5">
                         <div class="flex items-center gap-2.5">
-                            <div id="form-icon-box" class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
+                            <div class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
                                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
                             </div>
                             <div>
@@ -216,38 +197,32 @@
                     <form id="appointment-form" class="space-y-4" novalidate>
                         <input type="hidden" id="edit-id" value="">
 
-                        <!-- Linha Data e Hora -->
                         <div class="grid grid-cols-2 gap-3">
                             <div class="space-y-1.5">
                                 <label for="input-date" class="block text-xs font-medium text-zinc-300">
                                     Data <span class="text-rose-400">*</span>
                                 </label>
-                                <input type="date" id="input-date" required
-                                    class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                                <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
                             </div>
 
                             <div class="space-y-1.5">
                                 <label for="input-time" class="block text-xs font-medium text-zinc-300">
                                     Hora <span class="text-rose-400">*</span>
                                 </label>
-                                <input type="time" id="input-time" required
-                                    class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                                <input type="time" id="input-time" required class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
                             </div>
                         </div>
 
-                        <!-- Atalhos Rápidos de Horário -->
                         <div class="space-y-1.5">
-                            <span class="block text-[11px] text-zinc-500">Sugestões rápidas (ou digite qualquer hora acima):</span>
+                            <span class="block text-[11px] text-zinc-500">Sugestões rápidas:</span>
                             <div id="quick-time-chips" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
-                        <!-- Alerta de Conflito em Tempo Real -->
                         <div id="conflict-warning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2.5">
                             <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-400"></i>
                             <span id="conflict-warning-text">Já existe um cliente agendado neste dia e horário.</span>
                         </div>
 
-                        <!-- Nome do Cliente -->
                         <div class="space-y-1.5">
                             <label for="input-name" class="block text-xs font-medium text-zinc-300">
                                 Nome do Cliente <span class="text-rose-400">*</span>
@@ -256,12 +231,10 @@
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                                     <i data-lucide="user" class="w-4 h-4"></i>
                                 </div>
-                                <input type="text" id="input-name" placeholder="Ex: Maria Oliveira" required
-                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                                <input type="text" id="input-name" placeholder="Ex: Maria Oliveira" required class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
                             </div>
                         </div>
 
-                        <!-- Celular -->
                         <div class="space-y-1.5">
                             <label for="input-phone" class="block text-xs font-medium text-zinc-300">
                                 Celular / WhatsApp <span class="text-rose-400">*</span>
@@ -270,12 +243,10 @@
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                                     <i data-lucide="phone" class="w-4 h-4"></i>
                                 </div>
-                                <input type="tel" id="input-phone" placeholder="(11) 99999-9999" maxlength="15" required
-                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                                <input type="tel" id="input-phone" placeholder="(11) 99999-9999" maxlength="15" required class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
                             </div>
                         </div>
 
-                        <!-- Valor da Tattoo -->
                         <div class="space-y-1.5">
                             <label for="input-price" class="flex items-center justify-between text-xs font-medium text-zinc-300">
                                 <span>Valor da Tattoo (R$)</span>
@@ -285,30 +256,25 @@
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400">
                                     <i data-lucide="banknote" class="w-4 h-4"></i>
                                 </div>
-                                <input type="text" inputmode="numeric" id="input-price" placeholder="R$ 0,00" maxlength="18"
-                                    class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                                <input type="text" inputmode="numeric" id="input-price" placeholder="R$ 0,00" maxlength="18" class="w-full pl-10 pr-4 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
                             </div>
                         </div>
 
-                        <!-- Forma de Pagamento -->
                         <div class="space-y-1.5">
-                            <label for="input-payment-method" class="flex items-center justify-between text-xs font-medium text-zinc-300">
+                            <label class="flex items-center justify-between text-xs font-medium text-zinc-300">
                                 <span>Forma de Pagamento</span>
                                 <span class="text-[11px] font-normal text-zinc-500">Pix / Cartão / Dinheiro</span>
                             </label>
-                            <div class="grid grid-cols-3 gap-2" id="payment-method-pills">
-                                <button type="button" data-payment-method="pix" onclick="selectPaymentMethod('pix')"
-                                    class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" data-payment-method="pix" onclick="selectPaymentMethod('pix')" class="payment-method-btn px-3 py-2 rounded-xl bg-brand-600/20 border border-brand-500 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm">
                                     <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400"></i>
                                     <span>Pix</span>
                                 </button>
-                                <button type="button" data-payment-method="cartao" onclick="selectPaymentMethod('cartao')"
-                                    class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
+                                <button type="button" data-payment-method="cartao" onclick="selectPaymentMethod('cartao')" class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
                                     <i data-lucide="credit-card" class="w-3.5 h-3.5 text-sky-400"></i>
                                     <span>Cartão</span>
                                 </button>
-                                <button type="button" data-payment-method="dinheiro" onclick="selectPaymentMethod('dinheiro')"
-                                    class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
+                                <button type="button" data-payment-method="dinheiro" onclick="selectPaymentMethod('dinheiro')" class="payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
                                     <i data-lucide="banknote" class="w-3.5 h-3.5 text-amber-400"></i>
                                     <span>Dinheiro</span>
                                 </button>
@@ -316,7 +282,6 @@
                             <input type="hidden" id="input-payment-method" value="pix">
                         </div>
 
-                        <!-- Sinal Pago -->
                         <div class="p-3 rounded-xl bg-dark-950 border border-dark-800 space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
@@ -328,33 +293,27 @@
                                         <span class="text-[11px] text-zinc-500">Informe o valor do sinal recebido</span>
                                     </div>
                                 </div>
-                                <input type="checkbox" id="input-deposit-paid"
-                                    class="w-4 h-4 rounded border-dark-700 bg-dark-900 text-violet-500 focus:ring-violet-500 cursor-pointer">
+                                <input type="checkbox" id="input-deposit-paid" class="w-4 h-4 rounded border-dark-700 bg-dark-900 text-violet-500 focus:ring-violet-500 cursor-pointer">
                             </div>
 
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-violet-400">
                                     <i data-lucide="coins" class="w-4 h-4"></i>
                                 </div>
-                                <input type="text" inputmode="numeric" id="input-deposit-amount" placeholder="Valor do Sinal (R$ 0,00)" maxlength="18"
-                                    class="w-full pl-10 pr-4 py-2 bg-dark-900 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-colors">
+                                <input type="text" inputmode="numeric" id="input-deposit-amount" placeholder="Valor do Sinal (R$ 0,00)" maxlength="18" class="w-full pl-10 pr-4 py-2 bg-dark-900 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-colors">
                             </div>
                         </div>
 
-                        <!-- Observações / Estilo da Tattoo -->
                         <div class="space-y-1.5">
                             <label for="input-notes" class="flex items-center justify-between text-xs font-medium text-zinc-300">
                                 <span>Ideia / Local do Corpo</span>
                                 <span class="text-[11px] font-normal text-zinc-500">Opcional</span>
                             </label>
-                            <input type="text" id="input-notes" placeholder="Ex: Fineline antebraço, 12cm"
-                                class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
+                            <input type="text" id="input-notes" placeholder="Ex: Fineline antebraço, 12cm" class="w-full px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors">
                         </div>
 
-                        <!-- Botão Salvar -->
                         <div class="pt-2">
-                            <button type="submit" id="submit-btn"
-                                class="w-full py-3 px-5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2">
+                            <button type="submit" id="submit-btn" class="w-full py-3 px-5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2">
                                 <i data-lucide="check" class="w-4 h-4"></i>
                                 <span id="submit-btn-text">Salvar na Agenda</span>
                             </button>
@@ -363,55 +322,43 @@
                 </div>
             </aside>
 
-            <!-- COLUNA DIREITA: VISUALIZAÇÃO E GESTÃO DA AGENDA -->
             <section class="lg:col-span-7 space-y-5">
-
-                <!-- Barra de Filtros e Busca -->
                 <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-1.5 bg-dark-950 p-1 rounded-xl border border-dark-800">
-                            <button type="button" data-filter="today" onclick="setFilterMode('today')"
-                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm">
+                            <button type="button" data-filter="today" onclick="setFilterMode('today')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm">
                                 Hoje
                             </button>
-                            <button type="button" data-filter="tomorrow" onclick="setFilterMode('tomorrow')"
-                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            <button type="button" data-filter="tomorrow" onclick="setFilterMode('tomorrow')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                                 Amanhã
                             </button>
-                            <button type="button" data-filter="upcoming" onclick="setFilterMode('upcoming')"
-                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            <button type="button" data-filter="upcoming" onclick="setFilterMode('upcoming')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                                 Próximos
                             </button>
-                            <button type="button" data-filter="sinal_pago" onclick="setFilterMode('sinal_pago')"
-                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            <button type="button" data-filter="sinal_pago" onclick="setFilterMode('sinal_pago')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                                 Sinal Pago
                             </button>
-                            <button type="button" data-filter="all" onclick="setFilterMode('all')"
-                                class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                            <button type="button" data-filter="all" onclick="setFilterMode('all')" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                                 Todos
                             </button>
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <input type="date" id="filter-specific-date" title="Filtrar por dia específico"
-                                class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-brand-500">
+                            <input type="date" id="filter-specific-date" title="Filtrar por dia específico" class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-brand-500">
                         </div>
                     </div>
 
-                    <!-- Barra de Busca por Nome ou Celular -->
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </div>
-                        <input type="text" id="search-input" placeholder="Buscar cliente por nome ou celular..."
-                            class="w-full pl-10 pr-9 py-2.5 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
+                        <input type="text" id="search-input" placeholder="Buscar cliente por nome ou celular..." class="w-full pl-10 pr-9 py-2.5 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500 transition-colors">
                         <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-300">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- Título da Lista Ativa -->
                 <div class="flex items-center justify-between px-1">
                     <h3 id="list-heading" class="text-sm font-semibold text-zinc-300 flex items-center gap-2">
                         <span>Agenda de Hoje</span>
@@ -420,14 +367,11 @@
                     <span class="text-[11px] text-zinc-500 hidden sm:inline">Clique no status para alternar</span>
                 </div>
 
-                <!-- Lista de Cards de Agendamentos -->
                 <div id="appointments-container" class="space-y-3"></div>
             </section>
         </div>
 
-        <!-- ========================================================== -->
-        <!-- ABA 2: CLIENTES                                            -->
-        <!-- ========================================================== -->
+        <!-- ABA 2: CLIENTES -->
         <section id="tab-clientes" class="main-tab-panel hidden space-y-5">
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -438,88 +382,75 @@
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                         <i data-lucide="search" class="w-4 h-4"></i>
                     </div>
-                    <input type="text" id="clients-search-input" placeholder="Filtrar cliente..."
-                        class="w-full pl-10 pr-4 py-2 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
+                    <input type="text" id="clients-search-input" placeholder="Filtrar cliente..." class="w-full pl-10 pr-4 py-2 bg-dark-950 border border-dark-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
                 </div>
             </div>
 
             <div id="clients-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- ========================================================== -->
-        <!-- ABA 3: FINANCEIRO (SEPARADA DA AGENDA)                     -->
-        <!-- ========================================================== -->
+        <!-- ABA 3: FINANCEIRO -->
         <section id="tab-financeiro" class="main-tab-panel hidden space-y-6">
-            <!-- Barra de Filtro do Financeiro -->
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-white">Financeiro do Estúdio</h2>
-                    <p class="text-xs text-zinc-400">Controle separado de entradas do dia, do mês e repasse fixo de 30% do estúdio</p>
+                    <p class="text-xs text-zinc-400">Controle de entradas do dia, do mês e repasse fixo de 30% do estúdio</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="flex items-center gap-1 bg-dark-950 p-1 rounded-xl border border-dark-800">
-                        <button type="button" data-fin-period="month" onclick="setFinancePeriod('month')"
-                            class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white">
+                        <button type="button" data-fin-period="month" onclick="setFinancePeriod('month')" class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white">
                             Mês
                         </button>
-                        <button type="button" data-fin-period="today" onclick="setFinancePeriod('today')"
-                            class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                        <button type="button" data-fin-period="today" onclick="setFinancePeriod('today')" class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                             Hoje
                         </button>
-                        <button type="button" data-fin-period="all" onclick="setFinancePeriod('all')"
-                            class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
+                        <button type="button" data-fin-period="all" onclick="setFinancePeriod('all')" class="fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
                             Geral
                         </button>
                     </div>
-                    <input type="month" id="finance-month-picker" title="Selecionar mês de referência"
-                        class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-brand-500">
+                    <input type="month" id="finance-month-picker" title="Selecionar mês de referência" class="px-3 py-1.5 bg-dark-950 border border-dark-700 rounded-xl text-xs text-zinc-200 focus:outline-none focus:border-brand-500">
                 </div>
             </div>
 
-            <!-- Cards de Totais (Dia, Mês, 30% Estúdio, 70% Líquido) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Card 1: Total que entrou no dia -->
                 <div class="bg-dark-900 border border-emerald-500/25 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
                         <p class="text-[11px] font-medium text-emerald-400 uppercase tracking-wider">Total que Entrou no Dia</p>
                         <p id="fin-card-day-total" class="text-xl font-bold text-emerald-300 mt-1">R$ 0,00</p>
-                        <p id="fin-card-day-sub" class="text-[11px] text-zinc-500 mt-0.5">0 tatuagens no dia</p>
+                        <p id="fin-card-day-sub" class="text-[11px] text-zinc-500 mt-0.5">0 concluídas no dia</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0">
                         <i data-lucide="calendar-check" class="w-5 h-5"></i>
                     </div>
                 </div>
 
-                <!-- Card 2: Total no mês -->
                 <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
                         <p class="text-[11px] font-medium text-brand-400 uppercase tracking-wider">Total no Mês</p>
                         <p id="fin-card-month-total" class="text-xl font-bold text-white mt-1">R$ 0,00</p>
-                        <p id="fin-card-month-sub" class="text-[11px] text-zinc-500 mt-0.5">0 tatuagens no mês</p>
+                        <p id="fin-card-month-sub" class="text-[11px] text-zinc-500 mt-0.5">0 concluídas no mês</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 shrink-0">
                         <i data-lucide="badge-check" class="w-5 h-5"></i>
                     </div>
                 </div>
 
-                <!-- Card 3: 30% Estúdio (do Mês) -->
                 <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
                         <p class="text-[11px] font-medium text-amber-400 uppercase tracking-wider">30% Estúdio (Mês)</p>
                         <p id="fin-card-studio-month" class="text-xl font-bold text-amber-300 mt-1">R$ 0,00</p>
-                        <p id="fin-card-studio-day-sub" class="text-[11px] text-zinc-500 mt-0.5">No dia: R$ 0,00</p>
+                        <p id="fin-card-studio-day-sub" class="text-[11px] text-zinc-500 mt-0.5">Concluídas hoje: R$ 0,00</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
                         <i data-lucide="percent" class="w-5 h-5"></i>
                     </div>
                 </div>
 
-                <!-- Card 4: Seu Líquido 70% (do Mês) -->
                 <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 flex items-center justify-between shadow-md">
                     <div>
                         <p class="text-[11px] font-medium text-sky-400 uppercase tracking-wider">Líquido 70% (Mês)</p>
                         <p id="fin-card-net-month" class="text-xl font-bold text-sky-300 mt-1">R$ 0,00</p>
-                        <p id="fin-card-net-day-sub" class="text-[11px] text-zinc-500 mt-0.5">No dia: R$ 0,00</p>
+                        <p id="fin-card-net-day-sub" class="text-[11px] text-zinc-500 mt-0.5">Concluídas hoje: R$ 0,00</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
                         <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -527,30 +458,17 @@
                 </div>
             </div>
 
-            <!-- Resumo por Forma de Pagamento (Pix, Cartão e Dinheiro) -->
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="text-sm font-semibold text-white">Entradas por Forma de Pagamento</h3>
-                        <p id="fin-payment-subtitle" class="text-xs text-zinc-400">Detalhamento de Pix, Cartão e Dinheiro no período selecionado</p>
+                        <p class="text-xs text-zinc-400">Detalhamento de Pix, Cartão e Dinheiro no período selecionado</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1 bg-dark-950 p-1 rounded-xl border border-dark-800">
-                        <button type="button" data-pay-filter="all" onclick="setPaymentFilter('all')"
-                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white">
-                            Todos
-                        </button>
-                        <button type="button" data-pay-filter="pix" onclick="setPaymentFilter('pix')"
-                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                            Pix
-                        </button>
-                        <button type="button" data-pay-filter="cartao" onclick="setPaymentFilter('cartao')"
-                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                            Cartão
-                        </button>
-                        <button type="button" data-pay-filter="dinheiro" onclick="setPaymentFilter('dinheiro')"
-                            class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">
-                            Dinheiro
-                        </button>
+                        <button type="button" data-pay-filter="all" onclick="setPaymentFilter('all')" class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white">Todos</button>
+                        <button type="button" data-pay-filter="pix" onclick="setPaymentFilter('pix')" class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">Pix</button>
+                        <button type="button" data-pay-filter="cartao" onclick="setPaymentFilter('cartao')" class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">Cartão</button>
+                        <button type="button" data-pay-filter="dinheiro" onclick="setPaymentFilter('dinheiro')" class="pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200">Dinheiro</button>
                     </div>
                 </div>
 
@@ -590,45 +508,38 @@
                 </div>
             </div>
 
-            <!-- Extrato Detalhado por Tatuagem -->
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h3 id="finance-table-heading" class="text-sm font-semibold text-zinc-200">Extrato do Mês</h3>
+                        <h3 id="finance-table-heading" class="text-sm font-semibold text-zinc-200">Extrato</h3>
                         <span id="finance-table-count" class="px-2.5 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0 lançamentos</span>
                     </div>
-
-                    <!-- Botões de exportação do extrato -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="exportMonthValuesOnly()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-colors">
+                        <button type="button" onclick="exportMonthValuesOnly()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-colors">
                             <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
                             <span>Mês (Só Valores)</span>
                         </button>
-                        <button type="button" onclick="exportDayAllEntries()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-200 text-xs font-medium transition-colors">
+                        <button type="button" onclick="exportDayAllEntries()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-200 text-xs font-medium transition-colors">
                             <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400"></i>
-                            <span>Dia (Todos)</span>
+                            <span>Dia (Concluídos)</span>
                         </button>
-                        <button type="button" onclick="exportMonthAllEntries()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-200 text-xs font-medium transition-colors">
+                        <button type="button" onclick="exportMonthAllEntries()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-200 text-xs font-medium transition-colors">
                             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-brand-400"></i>
-                            <span>Mês (Todos)</span>
+                            <span>Mês (CSV)</span>
                         </button>
                     </div>
                 </div>
                 <div id="finance-ledger-list" class="space-y-2.5"></div>
             </div>
         </section>
-
     </main>
 
     <script>
         const STORAGE_KEY = 'maik_rocha_tattoo_agenda_v1';
+        const SYNC_CODE_KEY = 'maik_rocha_sync_code_v1';
+        const DEFAULT_SYNC_CODE = 'maik-tattoo-2026';
 
-        const QUICK_TIMES = [
-            '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'
-        ];
+        const QUICK_TIMES = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
 
         const STATUS_CONFIG = {
             pendente: {
@@ -669,7 +580,13 @@
             }
         };
 
-        let state = {
+        const PAYMENT_LABELS = {
+            pix: 'Pix',
+            cartao: 'Cartão',
+            dinheiro: 'Dinheiro'
+        };
+
+        const state = {
             appointments: [],
             activeTab: 'agenda',
             clientsSearch: '',
@@ -683,11 +600,15 @@
             paymentFilter: 'all'
         };
 
-        const PAYMENT_LABELS = {
-            pix: 'Pix',
-            cartao: 'Cartão',
-            dinheiro: 'Dinheiro'
-        };
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
 
         function normalizePaymentMethod(rawMethod) {
             const val = String(rawMethod || '').toLowerCase().trim();
@@ -696,171 +617,15 @@
             return 'pix';
         }
 
-        function selectPaymentMethod(method) {
-            const normalized = normalizePaymentMethod(method);
-            const hiddenInput = document.getElementById('input-payment-method');
-            if (hiddenInput) hiddenInput.value = normalized;
-
-            document.querySelectorAll('.payment-method-btn').forEach(btn => {
-                const isSelected = btn.dataset.paymentMethod === normalized;
-                btn.className = isSelected
-                    ? 'payment-method-btn px-3 py-2 rounded-xl bg-brand-600/20 border border-brand-500 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm'
-                    : 'payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5';
-            });
-        }
-
-        function setPaymentFilter(filter) {
-            state.paymentFilter = ['all', 'pix', 'cartao', 'dinheiro'].includes(filter) ? filter : 'all';
-            document.querySelectorAll('.pay-filter-btn').forEach(btn => {
-                const isActive = btn.dataset.payFilter === state.paymentFilter;
-                btn.className = isActive
-                    ? 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
-                    : 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
-            });
-            renderFinanceSection();
-        }
-
-        // --- INICIALIZAÇÃO ---
-        document.addEventListener('DOMContentLoaded', () => {
-            try {
-                loadAppointments();
-                initDefaultFormValues();
-                renderQuickTimeChips();
-                setupEventListeners();
-                updateHeaderDateLabel();
-                renderAll();
-            } catch (err) {
-                console.error('Erro ao iniciar agenda:', err);
-                showToast('Erro ao carregar dados salvos.', 'error');
-            }
-        });
-
-        // --- PERSISTÊNCIA (LOCALSTORAGE) ---
-        function loadAppointments() {
-            const candidateKeys = [
-                STORAGE_KEY,
-                'agenda_web_appointments_v1',
-                'tattoo_agenda_appointments_v1',
-                'maik_rocha_tattoo_v1'
-            ];
-
-            for (const key of candidateKeys) {
-                const raw = localStorage.getItem(key);
-                if (!raw) continue;
-                try {
-                    const parsed = JSON.parse(raw);
-                    const list = Array.isArray(parsed)
-                        ? parsed
-                        : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
-
-                    if (Array.isArray(list)) {
-                        state.appointments = list.map((item, idx) => {
-                            const depositAmt = typeof item.depositAmount === 'number'
-                                ? item.depositAmount
-                                : parseCurrencyToNumber(item.depositAmount);
-                            const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
-                            return {
-                                id: item.id || `apt-migrated-${Date.now()}-${idx}`,
-                                date: item.date || getDateOffsetISO(0),
-                                time: item.time || '14:00',
-                                name: item.name || item.clientName || 'Cliente',
-                                phone: item.phone || '',
-                                price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
-                                depositAmount: depositAmt,
-                                paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
-                                notes: item.notes || item.style || '',
-                                depositPaid: isDepPaid,
-                                status: STATUS_CONFIG[item.status] ? item.status : 'pendente'
-                            };
-                        });
-                        if (key !== STORAGE_KEY) {
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
-                        }
-                        break;
-                    }
-                } catch (e) {
-                    console.warn('Ignorando chave inválida:', key);
-                }
-            }
-        }
-
-        function saveAppointments() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
-            updateStats();
-            if (typeof window.__syncCloudAppointments === 'function') {
-                window.__syncCloudAppointments(state.appointments);
-            }
-        }
-        window.saveAppointments = saveAppointments;
-
-        // --- UTILITÁRIOS DE DATA ---
-        function getDateOffsetISO(daysOffset = 0) {
-            const d = new Date();
-            d.setDate(d.getDate() + daysOffset);
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        function formatDateBR(isoDate) {
-            if (!isoDate || !isoDate.includes('-')) return '';
-            const [year, month, day] = isoDate.split('-');
-            return `${day}/${month}/${year}`;
-        }
-
-        function formatMonthLabel(ym) {
-            if (!ym || !ym.includes('-')) return '';
-            const [year, month] = ym.split('-');
-            const months = [
-                'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-                'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-            ];
-            const idx = Math.max(0, Math.min(11, parseInt(month, 10) - 1));
-            return `${months[idx]} de ${year}`;
-        }
-
-        function getDayOfWeekName(isoDate) {
-            if (!isoDate || !isoDate.includes('-')) return '';
-            const [year, month, day] = isoDate.split('-').map(Number);
-            const dateObj = new Date(year, month - 1, day);
-            const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-            return days[dateObj.getDay()] || '';
-        }
-
-        function updateHeaderDateLabel() {
-            const todayISO = getDateOffsetISO(0);
-            const dayName = getDayOfWeekName(todayISO);
-            document.getElementById('header-today-label').textContent = `Agenda • ${dayName}, ${formatDateBR(todayISO)}`;
-        }
-
-        function initDefaultFormValues() {
-            const todayISO = getDateOffsetISO(0);
-            document.getElementById('input-date').value = todayISO;
-            selectPaymentMethod('pix');
-            state.financeMonth = todayISO.slice(0, 7);
-            const monthPicker = document.getElementById('finance-month-picker');
-            if (monthPicker) {
-                monthPicker.value = state.financeMonth;
-            }
-        }
-
-        // --- MÁSCARA DE CELULAR (XX) XXXXX-XXXX ---
         function applyPhoneMask(value) {
             let digits = String(value || '').replace(/\D/g, '');
             if (digits.length > 11) digits = digits.slice(0, 11);
-
-            if (digits.length > 7) {
-                return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-            } else if (digits.length > 2) {
-                return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-            } else if (digits.length > 0) {
-                return `(${digits}`;
-            }
+            if (digits.length > 7) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+            if (digits.length > 2) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+            if (digits.length > 0) return `(${digits}`;
             return '';
         }
 
-        // --- FORMATAÇÃO DE MOEDA (R$ 0,00) ---
         function applyCurrencyMask(value) {
             const digits = String(value || '').replace(/\D/g, '');
             if (!digits) return '';
@@ -870,190 +635,108 @@
         }
 
         function parseCurrencyToNumber(formattedValue) {
-            if (typeof formattedValue === 'number') return formattedValue;
+            if (typeof formattedValue === 'number') return Number.isFinite(formattedValue) ? formattedValue : 0;
             if (!formattedValue) return 0;
             const digits = String(formattedValue).replace(/\D/g, '');
             if (!digits) return 0;
             return parseInt(digits, 10) / 100;
         }
 
-        function normalizePriceValue(val) {
-            return typeof val === 'number' ? val : parseCurrencyToNumber(val);
-        }
-
         function formatCurrencyBRL(amount) {
-            const num = Number(amount) || 0;
-            return num.toLocaleString('pt-BR', {
-                style: 'currency',
-                currency: 'BRL'
-            });
+            return (Number(amount) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
-        // --- CHIPS DE HORÁRIO RÁPIDO ---
-        function renderQuickTimeChips() {
-            const container = document.getElementById('quick-time-chips');
-            container.innerHTML = QUICK_TIMES.map(time => `
-                <button type="button" onclick="selectQuickTime('${time}')"
-                    class="px-2.5 py-1 rounded-lg bg-dark-950 hover:bg-dark-800 border border-dark-800 hover:border-dark-600 text-xs text-zinc-300 transition-colors">
-                    ${time}
-                </button>
-            `).join('');
+        function getDateOffsetISO(daysOffset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
         }
 
-        function selectQuickTime(time) {
-            const timeInput = document.getElementById('input-time');
-            timeInput.value = time;
-            checkScheduleConflict();
+        function formatDateBR(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return '';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
         }
 
-        // --- VERIFICAÇÃO DE CONFLITO DE HORÁRIO ---
-        function checkScheduleConflict() {
-            const dateVal = document.getElementById('input-date').value;
-            const timeVal = document.getElementById('input-time').value;
-            const warningBox = document.getElementById('conflict-warning');
-            const warningText = document.getElementById('conflict-warning-text');
-
-            if (!dateVal || !timeVal) {
-                warningBox.classList.add('hidden');
-                return null;
-            }
-
-            const conflict = state.appointments.find(app =>
-                app.date === dateVal &&
-                app.time === timeVal &&
-                app.id !== state.editingId
-            );
-
-            if (conflict) {
-                warningText.textContent = `Atenção: "${conflict.name}" já está marcado(a) em ${formatDateBR(dateVal)} às ${timeVal}.`;
-                warningBox.classList.remove('hidden');
-                return conflict;
-            } else {
-                warningBox.classList.add('hidden');
-                return null;
-            }
+        function formatMonthLabel(ym) {
+            if (!ym || !ym.includes('-')) return '';
+            const [y, m] = ym.split('-');
+            const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            const idx = Math.max(0, Math.min(11, parseInt(m, 10) - 1));
+            return `${months[idx]} de ${y}`;
         }
 
-        // --- EVENT LISTENERS ---
-        function setupEventListeners() {
-            document.getElementById('input-phone').addEventListener('input', (e) => {
-                e.target.value = applyPhoneMask(e.target.value);
-            });
+        function getDayOfWeekName(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return '';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+            return days[new Date(y, m - 1, d).getDay()] || '';
+        }
 
-            document.getElementById('input-price').addEventListener('input', (e) => {
-                e.target.value = applyCurrencyMask(e.target.value);
-            });
+        function normalizeAppointmentItem(item, idx = 0) {
+            const depositAmt = parseCurrencyToNumber(item.depositAmount ?? item.deposit);
+            const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
+            return {
+                id: String(item.id || `apt-${Date.now()}-${idx}`),
+                date: String(item.date || getDateOffsetISO(0)),
+                time: String(item.time || '14:00'),
+                name: String(item.name || item.clientName || 'Cliente').trim(),
+                phone: applyPhoneMask(item.phone || ''),
+                price: parseCurrencyToNumber(item.price),
+                depositAmount: depositAmt,
+                paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
+                notes: String(item.notes || item.style || '').trim(),
+                depositPaid: isDepPaid,
+                status: STATUS_CONFIG[item.status] ? item.status : 'pendente'
+            };
+        }
 
-            document.getElementById('input-deposit-amount').addEventListener('input', (e) => {
-                e.target.value = applyCurrencyMask(e.target.value);
-                const val = parseCurrencyToNumber(e.target.value);
-                if (val > 0) {
-                    document.getElementById('input-deposit-paid').checked = true;
+        function loadAppointmentsFromLocalStorage() {
+            const keys = [STORAGE_KEY, 'agenda_web_appointments_v1', 'tattoo_agenda_appointments_v1', 'maik_rocha_tattoo_v1'];
+            for (const key of keys) {
+                const raw = localStorage.getItem(key);
+                if (!raw) continue;
+                try {
+                    const parsed = JSON.parse(raw);
+                    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
+                    if (Array.isArray(list)) {
+                        state.appointments = list.map((item, i) => normalizeAppointmentItem(item, i));
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Erro ao ler localStorage:', key, e);
                 }
-            });
-
-            document.getElementById('input-date').addEventListener('change', checkScheduleConflict);
-            document.getElementById('input-time').addEventListener('input', checkScheduleConflict);
-
-            document.getElementById('appointment-form').addEventListener('submit', handleFormSubmit);
-
-            document.getElementById('filter-specific-date').addEventListener('change', (e) => {
-                if (e.target.value) {
-                    state.specificDate = e.target.value;
-                    setFilterMode('specific');
-                }
-            });
-
-            document.getElementById('search-input').addEventListener('input', (e) => {
-                state.searchQuery = e.target.value.trim().toLowerCase();
-                const clearBtn = document.getElementById('clear-search-btn');
-                if (state.searchQuery) {
-                    clearBtn.classList.remove('hidden');
-                } else {
-                    clearBtn.classList.add('hidden');
-                }
-                renderAppointmentsList();
-            });
-
-            const clientsSearchInput = document.getElementById('clients-search-input');
-            if (clientsSearchInput) {
-                clientsSearchInput.addEventListener('input', (e) => {
-                    state.clientsSearch = e.target.value.trim().toLowerCase();
-                    renderClientsList();
-                });
             }
-
-            const importInput = document.getElementById('import-backup-input');
-            const importBtn = document.getElementById('import-backup-btn');
-            if (importBtn && importInput) {
-                importBtn.addEventListener('click', () => {
-                    importInput.value = '';
-                    importInput.click();
-                });
-            }
-            if (importInput) {
-                importInput.addEventListener('change', importBackup);
-            }
-
-            document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
-            document.getElementById('modal-confirm-btn').addEventListener('click', confirmDelete);
         }
 
-        // --- NAVEGAÇÃO POR ABAS ---
-        function switchMainTab(tabName) {
-            const validTabs = ['agenda', 'clientes', 'financeiro'];
-            if (!validTabs.includes(tabName)) return;
-
-            state.activeTab = tabName;
-
-            document.querySelectorAll('.main-tab-panel').forEach(panel => {
-                panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-            });
-
-            document.querySelectorAll('.main-tab-btn').forEach(btn => {
-                const isActive = btn.dataset.mainTab === tabName;
-                btn.className = isActive
-                    ? 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-dark-800 text-white shadow-sm'
-                    : 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200';
-            });
-
-            renderAll();
+        function saveAppointments(skipCloudPush = false) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+            updateStats();
+            if (!skipCloudPush && typeof window.__pushAppointmentsToRTDB === 'function') {
+                window.__pushAppointmentsToRTDB(state.appointments);
+            }
         }
-        window.switchMainTab = switchMainTab;
-        window.setFilterMode = setFilterMode;
-        window.setFinancePeriod = setFinancePeriod;
-        window.selectPaymentMethod = selectPaymentMethod;
-        window.setPaymentFilter = setPaymentFilter;
-        window.exportBackup = exportBackup;
-        window.exportMonthValuesOnly = exportMonthValuesOnly;
-        window.exportDayAllEntries = exportDayAllEntries;
-        window.exportMonthAllEntries = exportMonthAllEntries;
-        window.cancelEdit = cancelEdit;
-        window.clearSearch = clearSearch;
-        window.selectQuickTime = selectQuickTime;
-        window.quickScheduleClient = quickScheduleClient;
-        window.startEdit = startEdit;
-        window.cycleStatus = cycleStatus;
-        window.requestDelete = requestDelete;
-        window.openSyncModal = openSyncModal;
-        window.closeSyncModal = closeSyncModal;
-        window.generateNewSyncCode = generateNewSyncCode;
-        window.copySyncCode = copySyncCode;
-        window.saveAndConnectSyncCode = saveAndConnectSyncCode;
+        window.saveAppointments = saveAppointments;
 
         function getSyncCode() {
-            const urlCode = new URLSearchParams(window.location.search).get('sync');
-            if (urlCode && urlCode.trim()) return urlCode.trim().toLowerCase();
-            const saved = (localStorage.getItem('maik_rocha_sync_code_v1') || '').trim().toLowerCase();
-            return saved || 'maik-tattoo-2026';
+            try {
+                const urlParam = new URLSearchParams(window.location.search).get('sync');
+                if (urlParam && urlParam.trim()) {
+                    return urlParam.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || DEFAULT_SYNC_CODE;
+                }
+            } catch (e) {}
+            const saved = (localStorage.getItem(SYNC_CODE_KEY) || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            return saved || DEFAULT_SYNC_CODE;
         }
 
         function openSyncModal() {
             const modal = document.getElementById('sync-modal');
             const input = document.getElementById('sync-room-code-input');
-            if (input) {
-                input.value = getSyncCode();
-            }
+            if (input) input.value = getSyncCode();
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
@@ -1071,19 +754,14 @@
         }
 
         function generateNewSyncCode() {
-            const randomPart = Math.random().toString(36).substring(2, 7);
-            const code = `maik-agenda-${randomPart}`;
             const input = document.getElementById('sync-room-code-input');
-            if (input) input.value = code;
+            if (input) input.value = `maik-agenda-${Math.random().toString(36).substring(2, 7)}`;
         }
 
         function copySyncCode() {
             const input = document.getElementById('sync-room-code-input');
             const code = (input ? input.value : getSyncCode()).trim();
-            if (!code) {
-                showToast('Digite ou gere um código primeiro.', 'warning');
-                return;
-            }
+            if (!code) return;
             if (input) {
                 input.select();
                 document.execCommand('copy');
@@ -1098,279 +776,160 @@
                 showToast('Use um código com pelo menos 4 letras ou números.', 'warning');
                 return;
             }
-            localStorage.setItem('maik_rocha_sync_code_v1', cleanCode);
+            localStorage.setItem(SYNC_CODE_KEY, cleanCode);
             try {
                 const url = new URL(window.location.href);
                 url.searchParams.set('sync', cleanCode);
                 window.history.replaceState({}, '', url.toString());
-            } catch (e) {
-                console.warn('Não foi possível atualizar parâmetro sync na URL:', e);
-            }
+            } catch (e) {}
             closeSyncModal();
-            if (typeof window.reconnectCloudSync === 'function') {
-                window.reconnectCloudSync(cleanCode);
+            if (typeof window.__connectRTDBRoom === 'function') {
+                window.__connectRTDBRoom(cleanCode, true);
             } else {
                 showToast(`Código "${cleanCode}" salvo!`, 'success');
             }
         }
 
-        // --- RENDERIZAÇÃO DA ABA CLIENTES ---
-        function renderClientsList() {
-            const container = document.getElementById('clients-list-container');
-            if (!container) return;
+        function selectPaymentMethod(method) {
+            const normalized = normalizePaymentMethod(method);
+            const hidden = document.getElementById('input-payment-method');
+            if (hidden) hidden.value = normalized;
 
-            const map = new Map();
-            state.appointments.forEach(app => {
-                const cleanPhone = (app.phone || '').replace(/\D/g, '');
-                const key = (app.name || '').trim().toLowerCase() + '|' + cleanPhone;
-                if (!map.has(key)) {
-                    map.set(key, {
-                        name: app.name || 'Cliente',
-                        phone: app.phone || '',
-                        visits: 0,
-                        lastDate: app.date
-                    });
-                }
-                const entry = map.get(key);
-                entry.visits += 1;
-                if (app.date >= entry.lastDate) {
-                    entry.lastDate = app.date;
-                    entry.name = app.name;
-                    entry.phone = app.phone;
-                }
+            document.querySelectorAll('.payment-method-btn').forEach(btn => {
+                const selected = btn.dataset.paymentMethod === normalized;
+                btn.className = selected
+                    ? 'payment-method-btn px-3 py-2 rounded-xl bg-brand-600/20 border border-brand-500 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm'
+                    : 'payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5';
             });
-
-            let clients = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
-            if (state.clientsSearch) {
-                clients = clients.filter(c =>
-                    c.name.toLowerCase().includes(state.clientsSearch) ||
-                    (c.phone || '').replace(/\D/g, '').includes(state.clientsSearch.replace(/\D/g, ''))
-                );
-            }
-
-            if (clients.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-8 text-center text-xs text-zinc-400">
-                        Nenhum cliente encontrado.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = clients.map(client => {
-                const digits = (client.phone || '').replace(/\D/g, '');
-                const waNumber = digits.startsWith('55') ? digits : `55${digits}`;
-                return `
-                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 shadow-md flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="font-semibold text-white text-sm">${escapeHTML(client.name)}</div>
-                            <div class="text-xs text-zinc-400 mt-1">${escapeHTML(client.phone || 'Sem telefone')}</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-dark-800">
-                            <span>${client.visits} ${client.visits === 1 ? 'sessão' : 'sessões'}</span>
-                            <span>Última: ${formatDateBR(client.lastDate)}</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            ${digits.length >= 10 ? `
-                                <a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                                    <span>WhatsApp</span>
-                                </a>
-                            ` : `<span></span>`}
-                            <button type="button" onclick="quickScheduleClient('${encodeURIComponent(client.name)}', '${encodeURIComponent(client.phone || '')}')"
-                                class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors">
-                                Agendar
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
 
-        function quickScheduleClient(encodedName, encodedPhone) {
-            switchMainTab('agenda');
-            cancelEdit();
-            document.getElementById('input-name').value = decodeURIComponent(encodedName || '');
-            document.getElementById('input-phone').value = decodeURIComponent(encodedPhone || '');
-            document.getElementById('input-name').focus();
-        }
-
-        // --- RENDERIZAÇÃO DA ABA FINANCEIRO ---
-        function setFinancePeriod(period) {
-            state.financePeriod = period;
-            updateFinancePeriodButtons();
+        function setPaymentFilter(filter) {
+            state.paymentFilter = ['all', 'pix', 'cartao', 'dinheiro'].includes(filter) ? filter : 'all';
+            document.querySelectorAll('.pay-filter-btn').forEach(btn => {
+                const active = btn.dataset.payFilter === state.paymentFilter;
+                btn.className = active
+                    ? 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
+                    : 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
+            });
             renderFinanceSection();
         }
 
-        function updateFinancePeriodButtons() {
-            document.querySelectorAll('.fin-period-btn').forEach(btn => {
-                const active = btn.dataset.finPeriod === state.financePeriod;
-                btn.className = active
-                    ? 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
-                    : 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
-            });
+        function initDefaultFormValues() {
+            const todayISO = getDateOffsetISO(0);
+            document.getElementById('input-date').value = todayISO;
+            selectPaymentMethod('pix');
+            state.financeMonth = todayISO.slice(0, 7);
+            const monthPicker = document.getElementById('finance-month-picker');
+            if (monthPicker) monthPicker.value = state.financeMonth;
         }
 
-        function renderFinanceSection() {
-            const todayISO = getDateOffsetISO(0);
-            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
+        function renderQuickTimeChips() {
+            const container = document.getElementById('quick-time-chips');
+            container.innerHTML = QUICK_TIMES.map(time => `
+                <button type="button" onclick="selectQuickTime('${time}')"
+                    class="px-2.5 py-1 rounded-lg bg-dark-950 hover:bg-dark-800 border border-dark-800 hover:border-dark-600 text-xs text-zinc-300 transition-colors">
+                    ${time}
+                </button>
+            `).join('');
+        }
 
-            let dayTotal = 0;
-            let dayCount = 0;
-            let monthTotal = 0;
-            let monthCount = 0;
+        function selectQuickTime(time) {
+            document.getElementById('input-time').value = time;
+            checkScheduleConflict();
+        }
 
-            state.appointments.forEach(app => {
-                const price = normalizePriceValue(app.price);
-                if (price <= 0) return;
+        function checkScheduleConflict() {
+            const dateVal = document.getElementById('input-date').value;
+            const timeVal = document.getElementById('input-time').value;
+            const warningBox = document.getElementById('conflict-warning');
+            const warningText = document.getElementById('conflict-warning-text');
 
-                if (app.date === todayISO && app.status === 'concluido') {
-                    dayTotal += price;
-                    dayCount++;
+            if (!dateVal || !timeVal) {
+                warningBox.classList.add('hidden');
+                return;
+            }
+
+            const conflict = state.appointments.find(app =>
+                app.date === dateVal && app.time === timeVal && app.id !== state.editingId
+            );
+
+            if (conflict) {
+                warningText.textContent = `Atenção: "${conflict.name}" já está marcado(a) em ${formatDateBR(dateVal)} às ${timeVal}.`;
+                warningBox.classList.remove('hidden');
+            } else {
+                warningBox.classList.add('hidden');
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('input-phone').addEventListener('input', e => {
+                e.target.value = applyPhoneMask(e.target.value);
+            });
+            document.getElementById('input-price').addEventListener('input', e => {
+                e.target.value = applyCurrencyMask(e.target.value);
+            });
+            document.getElementById('input-deposit-amount').addEventListener('input', e => {
+                e.target.value = applyCurrencyMask(e.target.value);
+                if (parseCurrencyToNumber(e.target.value) > 0) {
+                    document.getElementById('input-deposit-paid').checked = true;
                 }
-                if (app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido') {
-                    monthTotal += price;
-                    monthCount++;
+            });
+            document.getElementById('input-date').addEventListener('change', checkScheduleConflict);
+            document.getElementById('input-time').addEventListener('input', checkScheduleConflict);
+            document.getElementById('appointment-form').addEventListener('submit', handleFormSubmit);
+
+            document.getElementById('filter-specific-date').addEventListener('change', e => {
+                if (e.target.value) {
+                    state.specificDate = e.target.value;
+                    setFilterMode('specific');
                 }
             });
 
-            const studioDay = dayTotal * 0.30;
-            const netDay = Math.max(0, dayTotal - studioDay);
-            const studioMonth = monthTotal * 0.30;
-            const netMonth = Math.max(0, monthTotal - studioMonth);
-
-            document.getElementById('fin-card-day-total').textContent = formatCurrencyBRL(dayTotal);
-            document.getElementById('fin-card-day-sub').textContent = `${dayCount} ${dayCount === 1 ? 'concluída no dia' : 'concluídas no dia'}`;
-            document.getElementById('fin-card-month-total').textContent = formatCurrencyBRL(monthTotal);
-            document.getElementById('fin-card-month-sub').textContent = `${monthCount} ${monthCount === 1 ? 'concluída no mês' : 'concluídas no mês'}`;
-            document.getElementById('fin-card-studio-month').textContent = formatCurrencyBRL(studioMonth);
-            document.getElementById('fin-card-studio-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(studioDay)}`;
-            document.getElementById('fin-card-net-month').textContent = formatCurrencyBRL(netMonth);
-            document.getElementById('fin-card-net-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(netDay)}`;
-
-            let periodBaseEntries = [...state.appointments];
-            let periodTitle = 'Extrato Geral';
-
-            if (state.financePeriod === 'month') {
-                periodBaseEntries = periodBaseEntries.filter(app => app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido');
-                periodTitle = `Extrato do Mês - Concluídos (${formatMonthLabel(selectedMonth)})`;
-            } else if (state.financePeriod === 'today') {
-                periodBaseEntries = periodBaseEntries.filter(app => app.date === todayISO && app.status === 'concluido');
-                periodTitle = `Extrato de Hoje - Concluídos (${formatDateBR(todayISO)})`;
-            } else {
-                periodBaseEntries = periodBaseEntries.filter(app => app.status === 'concluido');
-                periodTitle = 'Extrato Completo - Concluídos (Todos os Períodos)';
-            }
-
-            const paymentTotals = {
-                pix: { total: 0, count: 0 },
-                cartao: { total: 0, count: 0 },
-                dinheiro: { total: 0, count: 0 }
-            };
-
-            periodBaseEntries.forEach(app => {
-                const price = normalizePriceValue(app.price);
-                if (price <= 0) return;
-                const method = normalizePaymentMethod(app.paymentMethod);
-                paymentTotals[method].total += price;
-                paymentTotals[method].count += 1;
+            document.getElementById('finance-month-picker').addEventListener('change', e => {
+                if (e.target.value) {
+                    state.financeMonth = e.target.value;
+                    renderFinanceSection();
+                }
             });
 
-            document.getElementById('fin-pay-pix-total').textContent = formatCurrencyBRL(paymentTotals.pix.total);
-            document.getElementById('fin-pay-pix-count').textContent = `${paymentTotals.pix.count} ${paymentTotals.pix.count === 1 ? 'lançamento' : 'lançamentos'}`;
-            document.getElementById('fin-pay-cartao-total').textContent = formatCurrencyBRL(paymentTotals.cartao.total);
-            document.getElementById('fin-pay-cartao-count').textContent = `${paymentTotals.cartao.count} ${paymentTotals.cartao.count === 1 ? 'lançamento' : 'lançamentos'}`;
-            document.getElementById('fin-pay-dinheiro-total').textContent = formatCurrencyBRL(paymentTotals.dinheiro.total);
-            document.getElementById('fin-pay-dinheiro-count').textContent = `${paymentTotals.dinheiro.count} ${paymentTotals.dinheiro.count === 1 ? 'lançamento' : 'lançamentos'}`;
+            document.getElementById('search-input').addEventListener('input', e => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                document.getElementById('clear-search-btn').classList.toggle('hidden', !state.searchQuery);
+                renderAppointmentsList();
+            });
 
-            let filtered = [...periodBaseEntries];
-            if (state.paymentFilter !== 'all') {
-                filtered = filtered.filter(app => normalizePaymentMethod(app.paymentMethod) === state.paymentFilter);
-                periodTitle += ` • ${PAYMENT_LABELS[state.paymentFilter]}`;
-            }
+            document.getElementById('clients-search-input').addEventListener('input', e => {
+                state.clientsSearch = e.target.value.trim().toLowerCase();
+                renderClientsList();
+            });
 
-            const headingEl = document.getElementById('finance-table-heading');
-            const countEl = document.getElementById('finance-table-count');
-            const ledgerEl = document.getElementById('finance-ledger-list');
+            const importInput = document.getElementById('import-backup-input');
+            document.getElementById('import-backup-btn').addEventListener('click', () => {
+                importInput.value = '';
+                importInput.click();
+            });
+            importInput.addEventListener('change', importBackup);
 
-            const valuedEntries = filtered
-                .filter(app => normalizePriceValue(app.price) > 0)
-                .sort((a, b) => {
-                    if (a.date !== b.date) return b.date.localeCompare(a.date);
-                    return b.time.localeCompare(a.time);
-                });
+            document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+            document.getElementById('modal-confirm-btn').addEventListener('click', confirmDelete);
+        }
 
-            headingEl.textContent = periodTitle;
-            countEl.textContent = `${valuedEntries.length} ${valuedEntries.length === 1 ? 'lançamento' : 'lançamentos'}`;
+        function switchMainTab(tabName) {
+            if (!['agenda', 'clientes', 'financeiro'].includes(tabName)) return;
+            state.activeTab = tabName;
 
-            if (valuedEntries.length === 0) {
-                ledgerEl.innerHTML = `
-                    <div class="p-8 rounded-xl bg-dark-950/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">
-                        Nenhum valor registrado neste período. Cadastre valores nos agendamentos para acompanhar o extrato aqui.
-                    </div>
-                `;
-            } else {
-                ledgerEl.innerHTML = valuedEntries.map(app => {
-                    const price = normalizePriceValue(app.price);
-                    const depositAmt = normalizePriceValue(app.depositAmount);
-                    const studioCut = price * 0.30;
-                    const artistNet = Math.max(0, price - studioCut);
-                    const statusKey = app.status || 'pendente';
-                    const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.pendente;
-                    const payMethod = normalizePaymentMethod(app.paymentMethod);
-                    const payLabel = PAYMENT_LABELS[payMethod];
+            document.querySelectorAll('.main-tab-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+            });
 
-                    return `
-                        <div class="bg-dark-950 border border-dark-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-800 text-center shrink-0">
-                                    <div class="text-xs font-bold text-zinc-200">${formatDateBR(app.date).slice(0, 5)}</div>
-                                    <div class="text-[10px] text-zinc-500">${escapeHTML(app.time)}</div>
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-semibold text-sm text-white truncate">${escapeHTML(app.name)}</span>
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700">
-                                            ${escapeHTML(payLabel)}
-                                        </span>
-                                        <button type="button" onclick="cycleStatus('${app.id}')"
-                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${statusInfo.classes}">
-                                            ${statusInfo.label}
-                                        </button>
-                                        ${depositAmt > 0 ? `
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                                                Sinal: ${formatCurrencyBRL(depositAmt)}
-                                            </span>
-                                        ` : ''}
-                                    </div>
-                                    ${app.notes ? `<p class="text-[11px] text-zinc-500 truncate mt-0.5">${escapeHTML(app.notes)}</p>` : ''}
-                                </div>
-                            </div>
+            document.querySelectorAll('.main-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.mainTab === tabName;
+                btn.className = isActive
+                    ? 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-dark-800 text-white shadow-sm'
+                    : 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200';
+            });
 
-                            <div class="flex items-center justify-between sm:justify-end gap-4 text-xs shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80">
-                                <div class="text-right">
-                                    <span class="block text-[10px] text-zinc-500">Valor Tattoo</span>
-                                    <span class="font-bold text-emerald-400">${formatCurrencyBRL(price)}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="block text-[10px] text-zinc-500">30% Estúdio</span>
-                                    <span class="font-semibold text-amber-400">${formatCurrencyBRL(studioCut)}</span>
-                                </div>
-                                <div class="text-right min-w-[85px]">
-                                    <span class="block text-[10px] text-zinc-500">Seu (70%)</span>
-                                    <span class="font-bold text-sky-300">${formatCurrencyBRL(artistNet)}</span>
-                                </div>
-                                <button type="button" onclick="startEdit('${app.id}')"
-                                    class="p-1.5 rounded-lg bg-dark-900 hover:bg-dark-800 border border-dark-800 text-zinc-400 hover:text-white transition-colors"
-                                    title="Editar valores">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
+            renderAll();
         }
 
         function cancelEdit() {
@@ -1378,11 +937,6 @@
             document.getElementById('edit-id').value = '';
             document.getElementById('appointment-form').reset();
             initDefaultFormValues();
-
-            const formCard = document.getElementById('form-card');
-            formCard.classList.add('border-dark-800');
-            formCard.classList.remove('border-brand-500/60', 'ring-1', 'ring-brand-500/30');
-
             document.getElementById('form-title').textContent = 'Novo Agendamento';
             document.getElementById('form-subtitle').textContent = 'Cadastre um cliente na sua agenda';
             document.getElementById('submit-btn-text').textContent = 'Salvar na Agenda';
@@ -1390,7 +944,6 @@
             document.getElementById('conflict-warning').classList.add('hidden');
         }
 
-        // --- SALVAR NOVO OU ATUALIZAR EXISTENTE ---
         function handleFormSubmit(event) {
             event.preventDefault();
 
@@ -1405,38 +958,17 @@
             const notesVal = document.getElementById('input-notes').value.trim();
             const phoneDigits = phoneVal.replace(/\D/g, '');
 
-            if (!dateVal) {
-                showToast('Selecione a data do agendamento.', 'warning');
-                document.getElementById('input-date').focus();
-                return;
-            }
-
-            if (!timeVal) {
-                showToast('Informe o horário do agendamento.', 'warning');
-                document.getElementById('input-time').focus();
-                return;
-            }
-
-            if (!nameVal) {
-                showToast('Digite o nome do cliente.', 'warning');
-                document.getElementById('input-name').focus();
-                return;
-            }
-
-            if (phoneDigits.length < 10) {
-                showToast('Informe um celular válido com DDD.', 'warning');
-                document.getElementById('input-phone').focus();
-                return;
-            }
+            if (!dateVal) return showToast('Selecione a data do agendamento.', 'warning');
+            if (!timeVal) return showToast('Informe o horário do agendamento.', 'warning');
+            if (!nameVal) return showToast('Digite o nome do cliente.', 'warning');
+            if (phoneDigits.length < 10) return showToast('Informe um celular válido com DDD.', 'warning');
 
             if (state.editingId) {
-                const index = state.appointments.findIndex(app => app.id === state.editingId);
-                if (index !== -1) {
-                    const prevStatus = state.appointments[index].status;
-                    const updatedStatus = STATUS_CONFIG[prevStatus] ? prevStatus : 'pendente';
-
-                    state.appointments[index] = {
-                        ...state.appointments[index],
+                const idx = state.appointments.findIndex(a => a.id === state.editingId);
+                if (idx !== -1) {
+                    const prevStatus = state.appointments[idx].status;
+                    state.appointments[idx] = {
+                        ...state.appointments[idx],
                         date: dateVal,
                         time: timeVal,
                         name: nameVal,
@@ -1445,8 +977,8 @@
                         paymentMethod,
                         depositAmount: depositAmt,
                         depositPaid,
-                        status: updatedStatus,
-                        notes: notesVal
+                        notes: notesVal,
+                        status: STATUS_CONFIG[prevStatus] ? prevStatus : 'pendente'
                     };
                     saveAppointments();
                     cancelEdit();
@@ -1456,7 +988,7 @@
                 }
             }
 
-            const newAppointment = {
+            state.appointments.push({
                 id: `apt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
                 date: dateVal,
                 time: timeVal,
@@ -1468,18 +1000,14 @@
                 depositPaid,
                 notes: notesVal,
                 status: depositPaid ? 'sinal_pago' : 'pendente'
-            };
+            });
 
-            state.appointments.push(newAppointment);
             saveAppointments();
-            document.getElementById('appointment-form').reset();
-            initDefaultFormValues();
-            document.getElementById('conflict-warning').classList.add('hidden');
+            cancelEdit();
             renderAll();
             showToast('Cliente adicionado à agenda!', 'success');
         }
 
-        // --- INICIAR EDIÇÃO DE AGENDAMENTO ---
         function startEdit(id) {
             const app = state.appointments.find(item => item.id === id);
             if (!app) return;
@@ -1493,14 +1021,11 @@
             document.getElementById('input-phone').value = applyPhoneMask(app.phone || '');
             document.getElementById('input-price').value = Number(app.price) > 0 ? formatCurrencyBRL(app.price) : '';
             selectPaymentMethod(app.paymentMethod);
-            const existingDeposit = normalizePriceValue(app.depositAmount);
-            document.getElementById('input-deposit-amount').value = existingDeposit > 0 ? formatCurrencyBRL(existingDeposit) : '';
-            document.getElementById('input-deposit-paid').checked = Boolean(app.depositPaid) || existingDeposit > 0 || app.status === 'sinal_pago';
-            document.getElementById('input-notes').value = app.notes || '';
 
-            const formCard = document.getElementById('form-card');
-            formCard.classList.remove('border-dark-800');
-            formCard.classList.add('border-brand-500/60', 'ring-1', 'ring-brand-500/30');
+            const dep = parseCurrencyToNumber(app.depositAmount);
+            document.getElementById('input-deposit-amount').value = dep > 0 ? formatCurrencyBRL(dep) : '';
+            document.getElementById('input-deposit-paid').checked = Boolean(app.depositPaid) || dep > 0 || app.status === 'sinal_pago';
+            document.getElementById('input-notes').value = app.notes || '';
 
             document.getElementById('form-title').textContent = 'Editar Agendamento';
             document.getElementById('form-subtitle').textContent = `Editando atendimento de ${app.name}`;
@@ -1511,28 +1036,21 @@
             document.getElementById('input-name').focus();
         }
 
-        // --- ALTERNAR STATUS RÁPIDO ---
         function cycleStatus(id) {
-            const index = state.appointments.findIndex(app => app.id === id);
-            if (index === -1) return;
-
-            const currentStatus = state.appointments[index].status || 'pendente';
-            const nextStatus = STATUS_CONFIG[currentStatus]?.next || 'confirmado';
-            state.appointments[index].status = nextStatus;
-
+            const idx = state.appointments.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            const cur = state.appointments[idx].status || 'pendente';
+            state.appointments[idx].status = STATUS_CONFIG[cur]?.next || 'confirmado';
             saveAppointments();
             renderAll();
         }
 
-        // --- EXCLUIR AGENDAMENTO ---
         function requestDelete(id) {
             const app = state.appointments.find(item => item.id === id);
             if (!app) return;
-
             state.pendingDeleteId = id;
             document.getElementById('confirm-modal-text').textContent =
                 `Deseja realmente excluir o agendamento de "${app.name}" no dia ${formatDateBR(app.date)} às ${app.time}?`;
-
             const modal = document.getElementById('confirm-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1547,35 +1065,24 @@
 
         function confirmDelete() {
             if (!state.pendingDeleteId) return;
-
-            if (state.editingId === state.pendingDeleteId) {
-                cancelEdit();
-            }
-
-            state.appointments = state.appointments.filter(app => app.id !== state.pendingDeleteId);
+            if (state.editingId === state.pendingDeleteId) cancelEdit();
+            state.appointments = state.appointments.filter(item => item.id !== state.pendingDeleteId);
             saveAppointments();
             closeConfirmModal();
             renderAll();
-            checkScheduleConflict();
             showToast('Agendamento excluído.', 'info');
         }
 
-        // --- FILTROS E RENDERIZAÇÃO DA LISTA ---
         function setFilterMode(mode) {
             state.filterMode = mode;
-
             if (mode !== 'specific') {
                 document.getElementById('filter-specific-date').value = '';
             }
-
             document.querySelectorAll('.filter-tab').forEach(btn => {
-                if (btn.dataset.filter === mode) {
-                    btn.className = 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm';
-                } else {
-                    btn.className = 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
-                }
+                btn.className = btn.dataset.filter === mode
+                    ? 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm'
+                    : 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
             });
-
             renderAppointmentsList();
         }
 
@@ -1588,37 +1095,23 @@
 
         function updateStats() {
             const todayISO = getDateOffsetISO(0);
-            const todayCount = state.appointments.filter(app => app.date === todayISO).length;
-            const upcomingCount = state.appointments.filter(app => app.date >= todayISO).length;
-
-            document.getElementById('stat-today').textContent = todayCount;
-            document.getElementById('stat-upcoming').textContent = upcomingCount;
-        }
-
-        function renderAll() {
-            updateStats();
-            renderAppointmentsList();
-            renderClientsList();
-            renderFinanceSection();
-            lucide.createIcons();
+            document.getElementById('stat-today').textContent = state.appointments.filter(a => a.date === todayISO).length;
+            document.getElementById('stat-upcoming').textContent = state.appointments.filter(a => a.date >= todayISO).length;
         }
 
         function renderAppointmentsList() {
             const container = document.getElementById('appointments-container');
             const headingEl = document.querySelector('#list-heading span:first-child');
             const countBadge = document.getElementById('list-count-badge');
-
             const todayISO = getDateOffsetISO(0);
             const tomorrowISO = getDateOffsetISO(1);
 
             let filtered = [...state.appointments];
-
             if (state.searchQuery) {
                 headingEl.textContent = 'Resultados da busca';
                 filtered = filtered.filter(app =>
                     app.name.toLowerCase().includes(state.searchQuery) ||
-                    app.phone.replace(/\D/g, '').includes(state.searchQuery.replace(/\D/g, '')) ||
-                    app.phone.includes(state.searchQuery)
+                    app.phone.replace(/\D/g, '').includes(state.searchQuery.replace(/\D/g, ''))
                 );
             } else {
                 switch (state.filterMode) {
@@ -1642,18 +1135,13 @@
                         headingEl.textContent = `Dia ${formatDateBR(state.specificDate)} (${getDayOfWeekName(state.specificDate)})`;
                         filtered = filtered.filter(app => app.date === state.specificDate);
                         break;
-                    case 'all':
                     default:
                         headingEl.textContent = 'Todos os Agendamentos';
                         break;
                 }
             }
 
-            filtered.sort((a, b) => {
-                if (a.date !== b.date) return a.date.localeCompare(b.date);
-                return a.time.localeCompare(b.time);
-            });
-
+            filtered.sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
             countBadge.textContent = filtered.length;
 
             if (filtered.length === 0) {
@@ -1663,9 +1151,7 @@
                             <i data-lucide="calendar-off" class="w-6 h-6"></i>
                         </div>
                         <p class="text-sm font-medium text-zinc-300">Nenhum cliente agendado neste período</p>
-                        <p class="text-xs text-zinc-500 mt-1 max-w-xs">
-                            Use o formulário ao lado para adicionar um novo horário na sua agenda.
-                        </p>
+                        <p class="text-xs text-zinc-500 mt-1 max-w-xs">Use o formulário ao lado para adicionar um novo horário na sua agenda.</p>
                     </div>
                 `;
                 lucide.createIcons();
@@ -1679,7 +1165,7 @@
                 const dayName = getDayOfWeekName(app.date);
                 const isToday = app.date === todayISO;
                 const isConcluded = statusKey === 'concluido';
-                const depositAmt = normalizePriceValue(app.depositAmount);
+                const depositAmt = parseCurrencyToNumber(app.depositAmount);
                 const hasDeposit = Boolean(app.depositPaid) || depositAmt > 0 || statusKey === 'sinal_pago';
                 const hasPrice = Number(app.price) > 0;
                 const formattedPrice = hasPrice ? formatCurrencyBRL(app.price) : '';
@@ -1692,13 +1178,11 @@
                         ? ` Valor total: ${formattedPrice} (Sinal pago: ${formatCurrencyBRL(depositAmt)} | Restante: ${formatCurrencyBRL(remainingAmount)}).`
                         : ` Valor combinado: ${formattedPrice}.`)
                     : (depositAmt > 0 ? ` Sinal pago: ${formatCurrencyBRL(depositAmt)}.` : '');
-                const waText = `Olá ${app.name}, tudo bem? Passando para confirmar sua sessão de tattoo no dia ${formattedDate} às ${app.time}!${priceNotice}`;
-                const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
+                const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Olá ${app.name}, tudo bem? Passando para confirmar sua sessão de tattoo no dia ${formattedDate} às ${app.time}!${priceNotice}`)}`;
 
                 return `
                     <div class="bg-dark-900 border border-dark-800 hover:border-dark-700 ${statusInfo.cardAccent} rounded-2xl p-4 sm:p-5 shadow-md transition-all ${isConcluded ? 'opacity-70' : ''}">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            
                             <div class="flex items-start sm:items-center gap-4">
                                 <div class="bg-dark-950 border ${statusInfo.timeBoxClasses} rounded-xl px-3.5 py-2.5 text-center shrink-0 min-w-[82px]">
                                     <div class="text-base sm:text-lg font-bold ${statusInfo.timeTextClasses} leading-none">${escapeHTML(app.time)}</div>
@@ -1706,15 +1190,10 @@
                                         ${isToday ? '<span class="text-emerald-400">Hoje</span>' : formattedDate.slice(0, 5)}
                                     </div>
                                 </div>
-
                                 <div class="space-y-1 min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <h4 class="font-semibold text-white text-base truncate ${isConcluded ? 'line-through text-zinc-400' : ''}">
-                                            ${escapeHTML(app.name)}
-                                        </h4>
-                                        <button type="button" onclick="cycleStatus('${app.id}')"
-                                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${statusInfo.classes}"
-                                            title="Clique para alternar entre Pendente, Confirmado e Concluído">
+                                        <h4 class="font-semibold text-white text-base truncate ${isConcluded ? 'line-through text-zinc-400' : ''}">${escapeHTML(app.name)}</h4>
+                                        <button type="button" onclick="cycleStatus('${app.id}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${statusInfo.classes}">
                                             <i data-lucide="${statusInfo.icon}" class="w-3 h-3"></i>
                                             <span>${statusInfo.label}</span>
                                         </button>
@@ -1731,51 +1210,223 @@
                                             </span>
                                         ` : ''}
                                     </div>
-
                                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
-                                        <span class="flex items-center gap-1.5">
-                                            <i data-lucide="phone" class="w-3.5 h-3.5 text-brand-400"></i>
-                                            ${escapeHTML(app.phone)}
-                                        </span>
-                                        <span class="flex items-center gap-1.5">
-                                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400"></i>
-                                            ${dayName}, ${formattedDate}
-                                        </span>
+                                        <span class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-brand-400"></i>${escapeHTML(app.phone)}</span>
+                                        <span class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400"></i>${dayName}, ${formattedDate}</span>
                                     </div>
                                     ${app.notes ? `<p class="text-xs text-zinc-400 truncate flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-amber-400 shrink-0"></i><span>${escapeHTML(app.notes)}</span></p>` : ''}
                                 </div>
                             </div>
-
                             <div class="flex items-center gap-2 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80 w-full sm:w-auto justify-end">
-                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
-                                    class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors flex items-center gap-1.5"
-                                    title="Enviar lembrete no WhatsApp">
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors flex items-center gap-1.5">
                                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                     <span>WhatsApp</span>
                                 </a>
-
-                                <button type="button" onclick="startEdit('${app.id}')"
-                                    class="p-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-300 hover:text-white transition-colors"
-                                    title="Editar agendamento">
+                                <button type="button" onclick="startEdit('${app.id}')" class="p-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-300 hover:text-white transition-colors" title="Editar">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
-
-                                <button type="button" onclick="requestDelete('${app.id}')"
-                                    class="p-2 rounded-xl bg-dark-800 hover:bg-rose-500/20 border border-dark-700 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-colors"
-                                    title="Excluir agendamento">
+                                <button type="button" onclick="requestDelete('${app.id}')" class="p-2 rounded-xl bg-dark-800 hover:bg-rose-500/20 border border-dark-700 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-colors" title="Excluir">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </div>
-
                         </div>
                     </div>
                 `;
             }).join('');
-
             lucide.createIcons();
         }
 
-        // --- BACKUP: EXPORTAR E IMPORTAR JSON ---
+        function renderClientsList() {
+            const container = document.getElementById('clients-list-container');
+            const map = new Map();
+            state.appointments.forEach(app => {
+                const digits = (app.phone || '').replace(/\D/g, '');
+                const key = (app.name || '').trim().toLowerCase() + '|' + digits;
+                if (!map.has(key)) {
+                    map.set(key, { name: app.name || 'Cliente', phone: app.phone || '', visits: 0, lastDate: app.date });
+                }
+                const entry = map.get(key);
+                entry.visits += 1;
+                if (app.date >= entry.lastDate) {
+                    entry.lastDate = app.date;
+                    entry.name = app.name;
+                    entry.phone = app.phone;
+                }
+            });
+
+            let clients = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+            if (state.clientsSearch) {
+                clients = clients.filter(c =>
+                    c.name.toLowerCase().includes(state.clientsSearch) ||
+                    (c.phone || '').replace(/\D/g, '').includes(state.clientsSearch.replace(/\D/g, ''))
+                );
+            }
+
+            if (clients.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-8 text-center text-xs text-zinc-400">Nenhum cliente encontrado.</div>`;
+                return;
+            }
+
+            container.innerHTML = clients.map(client => {
+                const digits = (client.phone || '').replace(/\D/g, '');
+                const waNumber = digits.startsWith('55') ? digits : `55${digits}`;
+                return `
+                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 shadow-md flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="font-semibold text-white text-sm">${escapeHTML(client.name)}</div>
+                            <div class="text-xs text-zinc-400 mt-1">${escapeHTML(client.phone || 'Sem telefone')}</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-dark-800">
+                            <span>${client.visits} ${client.visits === 1 ? 'sessão' : 'sessões'}</span>
+                            <span>Última: ${formatDateBR(client.lastDate)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            ${digits.length >= 10 ? `
+                                <a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>WhatsApp</span>
+                                </a>
+                            ` : `<span></span>`}
+                            <button type="button" onclick="quickScheduleClient('${encodeURIComponent(client.name)}', '${encodeURIComponent(client.phone || '')}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors">
+                                Agendar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function quickScheduleClient(encodedName, encodedPhone) {
+            switchMainTab('agenda');
+            cancelEdit();
+            document.getElementById('input-name').value = decodeURIComponent(encodedName || '');
+            document.getElementById('input-phone').value = decodeURIComponent(encodedPhone || '');
+            document.getElementById('input-name').focus();
+        }
+
+        function setFinancePeriod(period) {
+            state.financePeriod = period;
+            document.querySelectorAll('.fin-period-btn').forEach(btn => {
+                btn.className = btn.dataset.finPeriod === period
+                    ? 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
+                    : 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
+            });
+            renderFinanceSection();
+        }
+
+        function renderFinanceSection() {
+            const todayISO = getDateOffsetISO(0);
+            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
+
+            let dayTotal = 0, dayCount = 0, monthTotal = 0, monthCount = 0;
+            state.appointments.forEach(app => {
+                const price = parseCurrencyToNumber(app.price);
+                if (price <= 0 || app.status !== 'concluido') return;
+                if (app.date === todayISO) { dayTotal += price; dayCount++; }
+                if (app.date && app.date.startsWith(selectedMonth)) { monthTotal += price; monthCount++; }
+            });
+
+            document.getElementById('fin-card-day-total').textContent = formatCurrencyBRL(dayTotal);
+            document.getElementById('fin-card-day-sub').textContent = `${dayCount} ${dayCount === 1 ? 'concluída no dia' : 'concluídas no dia'}`;
+            document.getElementById('fin-card-month-total').textContent = formatCurrencyBRL(monthTotal);
+            document.getElementById('fin-card-month-sub').textContent = `${monthCount} ${monthCount === 1 ? 'concluída no mês' : 'concluídas no mês'}`;
+            document.getElementById('fin-card-studio-month').textContent = formatCurrencyBRL(monthTotal * 0.30);
+            document.getElementById('fin-card-studio-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(dayTotal * 0.30)}`;
+            document.getElementById('fin-card-net-month').textContent = formatCurrencyBRL(monthTotal * 0.70);
+            document.getElementById('fin-card-net-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(dayTotal * 0.70)}`;
+
+            let entries = state.appointments.filter(app => app.status === 'concluido');
+            let title = 'Extrato Geral';
+            if (state.financePeriod === 'month') {
+                entries = entries.filter(app => app.date && app.date.startsWith(selectedMonth));
+                title = `Extrato do Mês - Concluídos (${formatMonthLabel(selectedMonth)})`;
+            } else if (state.financePeriod === 'today') {
+                entries = entries.filter(app => app.date === todayISO);
+                title = `Extrato de Hoje - Concluídos (${formatDateBR(todayISO)})`;
+            }
+
+            const payTotals = { pix: { total: 0, count: 0 }, cartao: { total: 0, count: 0 }, dinheiro: { total: 0, count: 0 } };
+            entries.forEach(app => {
+                const price = parseCurrencyToNumber(app.price);
+                if (price <= 0) return;
+                const m = normalizePaymentMethod(app.paymentMethod);
+                payTotals[m].total += price;
+                payTotals[m].count += 1;
+            });
+
+            document.getElementById('fin-pay-pix-total').textContent = formatCurrencyBRL(payTotals.pix.total);
+            document.getElementById('fin-pay-pix-count').textContent = `${payTotals.pix.count} ${payTotals.pix.count === 1 ? 'lançamento' : 'lançamentos'}`;
+            document.getElementById('fin-pay-cartao-total').textContent = formatCurrencyBRL(payTotals.cartao.total);
+            document.getElementById('fin-pay-cartao-count').textContent = `${payTotals.cartao.count} ${payTotals.cartao.count === 1 ? 'lançamento' : 'lançamentos'}`;
+            document.getElementById('fin-pay-dinheiro-total').textContent = formatCurrencyBRL(payTotals.dinheiro.total);
+            document.getElementById('fin-pay-dinheiro-count').textContent = `${payTotals.dinheiro.count} ${payTotals.dinheiro.count === 1 ? 'lançamento' : 'lançamentos'}`;
+
+            let filtered = [...entries];
+            if (state.paymentFilter !== 'all') {
+                filtered = filtered.filter(app => normalizePaymentMethod(app.paymentMethod) === state.paymentFilter);
+                title += ` • ${PAYMENT_LABELS[state.paymentFilter]}`;
+            }
+
+            const valued = filtered
+                .filter(app => parseCurrencyToNumber(app.price) > 0)
+                .sort((a, b) => a.date !== b.date ? b.date.localeCompare(a.date) : b.time.localeCompare(a.time));
+
+            document.getElementById('finance-table-heading').textContent = title;
+            document.getElementById('finance-table-count').textContent = `${valued.length} ${valued.length === 1 ? 'lançamento' : 'lançamentos'}`;
+
+            const ledgerEl = document.getElementById('finance-ledger-list');
+            if (valued.length === 0) {
+                ledgerEl.innerHTML = `<div class="p-8 rounded-xl bg-dark-950/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">Nenhum valor concluído neste período.</div>`;
+                return;
+            }
+
+            ledgerEl.innerHTML = valued.map(app => {
+                const price = parseCurrencyToNumber(app.price);
+                const depositAmt = parseCurrencyToNumber(app.depositAmount);
+                const studioCut = price * 0.30;
+                const artistNet = price * 0.70;
+                const statusInfo = STATUS_CONFIG[app.status] || STATUS_CONFIG.concluido;
+                const payLabel = PAYMENT_LABELS[normalizePaymentMethod(app.paymentMethod)];
+
+                return `
+                    <div class="bg-dark-950 border border-dark-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-800 text-center shrink-0">
+                                <div class="text-xs font-bold text-zinc-200">${formatDateBR(app.date).slice(0, 5)}</div>
+                                <div class="text-[10px] text-zinc-500">${escapeHTML(app.time)}</div>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-semibold text-sm text-white truncate">${escapeHTML(app.name)}</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700">${escapeHTML(payLabel)}</span>
+                                    <button type="button" onclick="cycleStatus('${app.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${statusInfo.classes}">${statusInfo.label}</button>
+                                    ${depositAmt > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">Sinal: ${formatCurrencyBRL(depositAmt)}</span>` : ''}
+                                </div>
+                                ${app.notes ? `<p class="text-[11px] text-zinc-500 truncate mt-0.5">${escapeHTML(app.notes)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-4 text-xs shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80">
+                            <div class="text-right">
+                                <span class="block text-[10px] text-zinc-500">Valor Tattoo</span>
+                                <span class="font-bold text-emerald-400">${formatCurrencyBRL(price)}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-[10px] text-zinc-500">30% Estúdio</span>
+                                <span class="font-semibold text-amber-400">${formatCurrencyBRL(studioCut)}</span>
+                            </div>
+                            <div class="text-right min-w-[85px]">
+                                <span class="block text-[10px] text-zinc-500">Seu (70%)</span>
+                                <span class="font-bold text-sky-300">${formatCurrencyBRL(artistNet)}</span>
+                            </div>
+                            <button type="button" onclick="startEdit('${app.id}')" class="p-1.5 rounded-lg bg-dark-900 hover:bg-dark-800 border border-dark-800 text-zinc-400 hover:text-white transition-colors" title="Editar">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
             const blob = new Blob([content], { type: mimeType });
             const url = URL.createObjectURL(blob);
@@ -1788,286 +1439,155 @@
             URL.revokeObjectURL(url);
         }
 
-        // Exporta apenas os valores financeiros do mês selecionado (concluídos)
         function exportMonthValuesOnly() {
-            const todayISO = getDateOffsetISO(0);
-            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
-            const monthEntries = state.appointments
-                .filter(app => app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido')
-                .map(app => ({
-                    ...app,
-                    price: normalizePriceValue(app.price),
-                    depositAmount: normalizePriceValue(app.depositAmount)
-                }))
-                .filter(app => app.price > 0 || app.depositAmount > 0)
+            const selectedMonth = state.financeMonth || getDateOffsetISO(0).slice(0, 7);
+            const entries = state.appointments
+                .filter(a => a.date && a.date.startsWith(selectedMonth) && a.status === 'concluido')
+                .map(a => ({ ...a, price: parseCurrencyToNumber(a.price) }))
+                .filter(a => a.price > 0)
                 .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
 
-            if (monthEntries.length === 0) {
-                showToast('Não há valores concluídos no mês selecionado para exportar.', 'warning');
-                return;
-            }
-
-            const totalBruto = monthEntries.reduce((sum, item) => sum + item.price, 0);
-            const studioCut = totalBruto * 0.30;
-            const totalLiquido = Math.max(0, totalBruto - studioCut);
-
+            if (!entries.length) return showToast('Sem valores concluídos no mês para exportar.', 'warning');
+            const total = entries.reduce((s, x) => s + x.price, 0);
             const lines = [
-                ...monthEntries.map(item => formatCurrencyBRL(item.price)),
+                ...entries.map(x => formatCurrencyBRL(x.price)),
                 '',
-                `Total Bruto: ${formatCurrencyBRL(totalBruto)}`,
-                `30% Estúdio: ${formatCurrencyBRL(studioCut)}`,
-                `Total Líquido: ${formatCurrencyBRL(totalLiquido)}`
+                `Total Bruto: ${formatCurrencyBRL(total)}`,
+                `30% Estúdio: ${formatCurrencyBRL(total * 0.30)}`,
+                `Total Líquido: ${formatCurrencyBRL(total * 0.70)}`
             ];
-
             downloadTextFile(`extrato-valores-${selectedMonth}.txt`, lines.join('\n'));
-            showToast('Extrato do mês (somente valores) exportado!', 'success');
+            showToast('Extrato do mês exportado!', 'success');
         }
 
-        // Exporta todos os lançamentos do dia atual (independente de valor ou status)
         function exportDayAllEntries() {
             const todayISO = getDateOffsetISO(0);
-            const targetDate = (state.filterMode === 'specific' && state.specificDate)
-                ? state.specificDate
-                : todayISO;
+            const entries = state.appointments
+                .filter(a => a.date === todayISO && a.status === 'concluido')
+                .map(a => ({ ...a, price: parseCurrencyToNumber(a.price) || parseCurrencyToNumber(a.depositAmount) }))
+                .filter(a => a.price > 0)
+                .sort((a, b) => a.time.localeCompare(b.time));
 
-            // Normaliza qualquer data (YYYY-MM-DD ou DD/MM/YYYY) para YYYY-MM-DD para evitar divergência de formato
-            const normalizeDateISO = (rawDate) => {
-                const str = String(rawDate || '').trim().slice(0, 10);
-                if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-                const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-                if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
-                return str;
-            };
-
-            const normalizedTarget = normalizeDateISO(targetDate);
-
-            const dayEntries = state.appointments
-                .filter(app => app && normalizeDateISO(app.date) === normalizedTarget && app.status === 'concluido')
-                .map(app => {
-                    const price = normalizePriceValue(app.price);
-                    const depositAmount = normalizePriceValue(app.depositAmount);
-                    // Usa o valor da tatuagem; se não houver valor total preenchido, usa o sinal pago como referência
-                    const effectiveValue = price > 0 ? price : depositAmount;
-                    return {
-                        ...app,
-                        price,
-                        depositAmount,
-                        effectiveValue
-                    };
-                })
-                .filter(app => app.effectiveValue > 0)
-                .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-
-            if (dayEntries.length === 0) {
-                showToast(`Não há valores concluídos em ${formatDateBR(normalizedTarget)} para exportar.`, 'warning');
-                return;
-            }
-
-            const totalBruto = dayEntries.reduce((sum, item) => sum + item.effectiveValue, 0);
-            const studioCut = totalBruto * 0.30;
-            const totalLiquido = Math.max(0, totalBruto - studioCut);
-
+            if (!entries.length) return showToast('Sem valores concluídos hoje para exportar.', 'warning');
+            const total = entries.reduce((s, x) => s + x.price, 0);
             const lines = [
-                ...dayEntries.map(item => formatCurrencyBRL(item.effectiveValue)),
+                ...entries.map(x => formatCurrencyBRL(x.price)),
                 '',
-                `Total Bruto: ${formatCurrencyBRL(totalBruto)}`,
-                `30% Estúdio: ${formatCurrencyBRL(studioCut)}`,
-                `Total Líquido: ${formatCurrencyBRL(totalLiquido)}`
+                `Total Bruto: ${formatCurrencyBRL(total)}`,
+                `30% Estúdio: ${formatCurrencyBRL(total * 0.30)}`,
+                `Total Líquido: ${formatCurrencyBRL(total * 0.70)}`
             ];
-
-            downloadTextFile(`extrato-dia-${normalizedTarget}.txt`, lines.join('\n'));
-            showToast(`Extrato de ${formatDateBR(normalizedTarget)} exportado!`, 'success');
+            downloadTextFile(`extrato-dia-${todayISO}.txt`, lines.join('\n'));
+            showToast('Extrato de hoje exportado!', 'success');
         }
 
-        // Exporta todos os lançamentos do mês selecionado em CSV (abre fácil no Excel/Planilhas)
         function exportMonthAllEntries() {
-            const todayISO = getDateOffsetISO(0);
-            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
-            const monthEntries = state.appointments
-                .filter(app => app.date && app.date.startsWith(selectedMonth))
+            const selectedMonth = state.financeMonth || getDateOffsetISO(0).slice(0, 7);
+            const entries = state.appointments
+                .filter(a => a.date && a.date.startsWith(selectedMonth))
                 .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
 
-            if (monthEntries.length === 0) {
-                showToast('Não há lançamentos no mês selecionado para exportar.', 'warning');
-                return;
-            }
-
-            const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-            const header = ['Data', 'Hora', 'Cliente', 'Telefone', 'Pagamento', 'Status', 'Valor Tattoo', 'Sinal Pago', '30% Estúdio', 'Seu 70%', 'Observações'].map(escapeCSV).join(';');
-            const rows = monthEntries.map(item => {
-                const price = normalizePriceValue(item.price);
-                const deposit = normalizePriceValue(item.depositAmount);
-                const studio = price * 0.30;
-                const net = Math.max(0, price - studio);
-                const statusLabel = (STATUS_CONFIG[item.status] && STATUS_CONFIG[item.status].label) || item.status || 'Pendente';
-                const payLabel = PAYMENT_LABELS[normalizePaymentMethod(item.paymentMethod)];
+            if (!entries.length) return showToast('Sem lançamentos no mês para exportar.', 'warning');
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const header = ['Data', 'Hora', 'Cliente', 'Telefone', 'Pagamento', 'Status', 'Valor Tattoo', 'Sinal Pago', '30% Estúdio', 'Seu 70%', 'Observações'].map(esc).join(';');
+            const rows = entries.map(item => {
+                const price = parseCurrencyToNumber(item.price);
+                const dep = parseCurrencyToNumber(item.depositAmount);
                 return [
-                    formatDateBR(item.date),
-                    item.time,
-                    item.name,
-                    item.phone,
-                    payLabel,
-                    statusLabel,
-                    price.toFixed(2).replace('.', ','),
-                    deposit.toFixed(2).replace('.', ','),
-                    studio.toFixed(2).replace('.', ','),
-                    net.toFixed(2).replace('.', ','),
+                    formatDateBR(item.date), item.time, item.name, item.phone,
+                    PAYMENT_LABELS[normalizePaymentMethod(item.paymentMethod)],
+                    STATUS_CONFIG[item.status]?.label || item.status,
+                    price.toFixed(2).replace('.', ','), dep.toFixed(2).replace('.', ','),
+                    (price * 0.30).toFixed(2).replace('.', ','), (price * 0.70).toFixed(2).replace('.', ','),
                     item.notes
-                ].map(escapeCSV).join(';');
+                ].map(esc).join(';');
             });
-
-            downloadTextFile(`extrato-mes-todos-${selectedMonth}.csv`, '\uFEFF' + [header, ...rows].join('\n'), 'text/csv;charset=utf-8');
-            showToast('Extrato do mês (todos os lançamentos) exportado em CSV!', 'success');
+            downloadTextFile(`extrato-mes-${selectedMonth}.csv`, '\uFEFF' + [header, ...rows].join('\n'), 'text/csv;charset=utf-8');
+            showToast('Planilha CSV exportada!', 'success');
         }
 
         function exportBackup() {
-            if (state.appointments.length === 0) {
-                showToast('Não há agendamentos para exportar.', 'warning');
-                return;
-            }
-
-            const dataStr = JSON.stringify(state.appointments, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `maik-rocha-tattoo-agenda-${getDateOffsetISO(0)}.json`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            showToast('Backup exportado com sucesso!', 'success');
+            if (!state.appointments.length) return showToast('Não há agendamentos para exportar.', 'warning');
+            downloadTextFile(`maik-rocha-tattoo-agenda-${getDateOffsetISO(0)}.json`, JSON.stringify(state.appointments, null, 2), 'application/json');
+            showToast('Backup JSON exportado!', 'success');
         }
 
         function importBackup(event) {
-            const inputEl = (event && event.target) ? event.target : document.getElementById('import-backup-input');
-            const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+            const file = event?.target?.files?.[0];
             if (!file) return;
-
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = e => {
                 try {
-                    const rawContent = e && e.target ? e.target.result : reader.result;
-                    const parsed = JSON.parse(String(rawContent || ''));
-                    const imported = Array.isArray(parsed)
-                        ? parsed
-                        : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
-
-                    if (!Array.isArray(imported)) {
-                        throw new Error('Formato inválido');
-                    }
-
-                    const validItems = imported.filter(item => item && item.date && item.time && (item.name || item.clientName));
-                    if (validItems.length === 0) {
-                        showToast('Nenhum agendamento válido encontrado no arquivo.', 'error');
-                        return;
-                    }
+                    const parsed = JSON.parse(String(e.target.result || ''));
+                    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
+                    if (!Array.isArray(list)) throw new Error('Formato inválido');
 
                     const existingIds = new Set(state.appointments.map(a => a.id));
-                    let addedCount = 0;
-
-                    validItems.forEach((item, idx) => {
-                        const targetId = item.id || `apt-imp-${Date.now()}-${idx}`;
-                        if (!existingIds.has(targetId)) {
-                            const depositAmt = typeof item.deposit === 'number'
-                                ? item.deposit
-                                : (typeof item.depositAmount === 'number'
-                                    ? item.depositAmount
-                                    : parseCurrencyToNumber(item.deposit || item.depositAmount));
-                            const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
-                            const rawStatus = item.status || 'pendente';
-
-                            state.appointments.push({
-                                id: targetId,
-                                date: String(item.date).trim(),
-                                time: String(item.time).trim(),
-                                name: String(item.name || item.clientName || 'Cliente').trim(),
-                                phone: applyPhoneMask(item.phone || ''),
-                                price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
-                                paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
-                                depositAmount: depositAmt,
-                                depositPaid: isDepPaid,
-                                notes: String(item.notes || item.style || ''),
-                                status: STATUS_CONFIG[rawStatus] ? rawStatus : 'pendente'
-                            });
-                            existingIds.add(targetId);
-                            addedCount++;
+                    let added = 0;
+                    list.forEach((item, idx) => {
+                        if (!item || !item.date || !item.time || !(item.name || item.clientName)) return;
+                        const norm = normalizeAppointmentItem(item, idx);
+                        if (!existingIds.has(norm.id)) {
+                            state.appointments.push(norm);
+                            existingIds.add(norm.id);
+                            added++;
                         }
                     });
 
                     saveAppointments();
                     renderAll();
-                    showToast(`${addedCount} agendamento(s) importado(s) com sucesso!`, 'success');
+                    showToast(`${added} agendamento(s) importado(s)!`, 'success');
                 } catch (err) {
-                    console.error('Erro ao importar backup:', err);
-                    showToast('Arquivo de backup inválido ou corrompido.', 'error');
-                } finally {
-                    if (inputEl) inputEl.value = '';
+                    console.error(err);
+                    showToast('Arquivo de backup inválido.', 'error');
                 }
-            };
-            reader.onerror = () => {
-                console.error('Erro ao ler arquivo:', reader.error);
-                showToast('Falha ao ler o arquivo.', 'error');
-                if (inputEl) inputEl.value = '';
             };
             reader.readAsText(file);
         }
 
-        // --- NOTIFICAÇÕES TOAST ---
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-
             const styles = {
                 success: 'bg-dark-900 border-emerald-500/40 text-emerald-300',
                 error: 'bg-dark-900 border-rose-500/40 text-rose-300',
                 warning: 'bg-dark-900 border-amber-500/40 text-amber-300',
                 info: 'bg-dark-900 border-brand-500/40 text-zinc-200'
             };
-
-            const icons = {
-                success: 'check-circle',
-                error: 'alert-circle',
-                warning: 'alert-triangle',
-                info: 'info'
-            };
-
             toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-2xl text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
-            toast.innerHTML = `
-                <i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0"></i>
-                <span>${escapeHTML(message)}</span>
-            `;
-
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
             container.appendChild(toast);
-            lucide.createIcons();
-
             setTimeout(() => {
                 toast.classList.add('opacity-0', '-translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3500);
+            }, 3200);
         }
 
-        // --- SEGURANÇA XSS ---
-        function escapeHTML(str) {
-            return String(str || '').replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag]));
+        function renderAll() {
+            const todayISO = getDateOffsetISO(0);
+            document.getElementById('header-today-label').textContent = `Agenda • ${getDayOfWeekName(todayISO)}, ${formatDateBR(todayISO)}`;
+            updateStats();
+            renderAppointmentsList();
+            renderClientsList();
+            renderFinanceSection();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAppointmentsFromLocalStorage();
+            initDefaultFormValues();
+            renderQuickTimeChips();
+            setupEventListeners();
+            renderAll();
+        });
     </script>
 
-    <!-- Sincronização em tempo real via Firestore -->
+    <!-- Sincronização em tempo real via Firebase Realtime Database -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getDatabase, ref, get, set, onValue, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-        const DEFAULT_FIREBASE_CONFIG = {
+        const FIREBASE_CONFIG = {
             apiKey: "AIzaSyAcpnx7Q7_I6D3Ajgsxv03Kac0TurwU638",
             authDomain: "agenda-2026-2027-560d1.firebaseapp.com",
             databaseURL: "https://agenda-2026-2027-560d1-default-rtdb.firebaseio.com",
@@ -2077,202 +1597,118 @@
             appId: "1:909458205933:web:432d5e16ed98d66610f0e4"
         };
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'maik-rocha-tattoo-agenda';
-        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : DEFAULT_FIREBASE_CONFIG;
-        const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
-
         let db = null;
-        let auth = null;
-        let currentUser = null;
-        let syncDocRef = null;
-        let unsubscribeSnapshot = null;
+        let currentRef = null;
+        let currentCode = '';
         let isApplyingRemote = false;
 
-        function updateSyncBadge(mode, label) {
+        function setSyncBadge(mode, label) {
             const dot = document.getElementById('sync-status-dot');
             const text = document.getElementById('sync-status-text');
             if (!dot || !text) return;
-
             dot.className = 'w-2 h-2 rounded-full ' + (
                 mode === 'synced' ? 'bg-emerald-400' :
                 mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
-                mode === 'offline' ? 'bg-zinc-400' : 'bg-zinc-500'
+                'bg-rose-400'
             );
             text.textContent = label;
         }
 
-        function sanitizeCloudAppointments(list) {
+        function sanitizeList(list) {
             if (!Array.isArray(list)) return [];
-            return list
-                .filter(item => item && typeof item === 'object')
-                .map((item, idx) => {
-                    const depositAmt = typeof item.depositAmount === 'number'
-                        ? item.depositAmount
-                        : parseCurrencyToNumber(item.depositAmount);
-                    const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
-                    return {
-                        id: String(item.id || `apt-cloud-${Date.now()}-${idx}`),
-                        date: String(item.date || getDateOffsetISO(0)),
-                        time: String(item.time || '14:00'),
-                        name: String(item.name || item.clientName || 'Cliente'),
-                        phone: applyPhoneMask(item.phone || ''),
-                        price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
-                        paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
-                        depositAmount: depositAmt,
-                        depositPaid: isDepPaid,
-                        notes: String(item.notes || item.style || ''),
-                        status: STATUS_CONFIG[item.status] ? item.status : 'pendente'
-                    };
-                });
+            return list.map((item, i) => normalizeAppointmentItem(item, i));
         }
 
-        async function pushAppointmentsToCloud(appointmentsList) {
-            if (!db || !currentUser || !syncDocRef || isApplyingRemote) return;
+        window.__pushAppointmentsToRTDB = async function(appointmentsList) {
+            if (!db || !currentRef || isApplyingRemote) return;
             try {
-                updateSyncBadge('syncing', 'Salvando...');
-                await setDoc(syncDocRef, {
-                    appointments: sanitizeCloudAppointments(appointmentsList),
-                    updatedAt: new Date().toISOString(),
-                    ownerUid: currentUser.uid
-                }, { merge: true });
-                updateSyncBadge('synced', 'Sincronizado');
+                setSyncBadge('syncing', 'Salvando...');
+                await set(currentRef, {
+                    appointments: sanitizeList(appointmentsList),
+                    updatedAt: new Date().toISOString()
+                });
+                setSyncBadge('synced', `Sincronizado (${currentCode})`);
             } catch (err) {
-                console.error('Erro ao sincronizar na nuvem:', err);
-                updateSyncBadge('offline', 'Salvo neste aparelho');
+                console.error('Erro ao salvar no RTDB:', err);
+                setSyncBadge('error', 'Erro nas Regras do RTDB');
             }
-        }
-
-        const originalSaveAppointments = window.saveAppointments || saveAppointments;
-        window.saveAppointments = function wrappedSaveAppointments() {
-            originalSaveAppointments();
-            pushAppointmentsToCloud(state.appointments);
         };
 
-        async function connectRoom(roomCode) {
-            if (typeof unsubscribeSnapshot === 'function') {
-                unsubscribeSnapshot();
-                unsubscribeSnapshot = null;
+        window.__connectRTDBRoom = async function(roomCode, notify = false) {
+            if (!db) return;
+            const cleanCode = String(roomCode || DEFAULT_SYNC_CODE).trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || DEFAULT_SYNC_CODE;
+
+            if (currentRef) {
+                try { off(currentRef); } catch (e) {}
+                currentRef = null;
             }
 
-            if (!db || !currentUser || !roomCode) {
-                syncDocRef = null;
-                updateSyncBadge('offline', 'Salvo neste aparelho');
-                return;
-            }
-
-            // Documento compartilhado pela chave/código da agenda para permitir uso entre celular e computador
-            syncDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'agenda_rooms', roomCode);
+            currentCode = cleanCode;
+            currentRef = ref(db, `maik_rocha_tattoo/${cleanCode}`);
 
             try {
-                updateSyncBadge('syncing', 'Sincronizando...');
-                const snap = await getDoc(syncDocRef);
-                if (snap.exists() && Array.isArray(snap.data().appointments)) {
-                    const cloudItems = sanitizeCloudAppointments(snap.data().appointments);
-                    if (cloudItems.length > 0 || state.appointments.length === 0) {
+                setSyncBadge('syncing', 'Sincronizando...');
+                const snap = await get(currentRef);
+                const cloudAppointments = snap.exists() && snap.val() && Array.isArray(snap.val().appointments)
+                    ? sanitizeList(snap.val().appointments)
+                    : [];
+
+                if (cloudAppointments.length > 0) {
+                    isApplyingRemote = true;
+                    state.appointments = cloudAppointments;
+                    saveAppointments(true);
+                    renderAll();
+                    isApplyingRemote = false;
+                } else if (state.appointments.length > 0) {
+                    await window.__pushAppointmentsToRTDB(state.appointments);
+                }
+
+                setSyncBadge('synced', `Sincronizado (${cleanCode})`);
+                if (notify) showToast(`Sincronizado com o código "${cleanCode}"!`, 'success');
+
+                onValue(currentRef, (snapshot) => {
+                    if (!snapshot.exists()) return;
+                    const data = snapshot.val() || {};
+                    if (!Array.isArray(data.appointments)) return;
+
+                    const remoteList = sanitizeList(data.appointments);
+                    const remoteSerialized = JSON.stringify(remoteList);
+                    const localSerialized = JSON.stringify(state.appointments);
+
+                    if (remoteSerialized !== localSerialized) {
                         isApplyingRemote = true;
-                        state.appointments = cloudItems;
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+                        state.appointments = remoteList;
+                        saveAppointments(true);
                         renderAll();
                         isApplyingRemote = false;
-                    } else if (state.appointments.length > 0) {
-                        await pushAppointmentsToCloud(state.appointments);
                     }
-                } else if (state.appointments.length > 0) {
-                    await pushAppointmentsToCloud(state.appointments);
-                }
-
-                updateSyncBadge('synced', `Sincronizado (${roomCode})`);
-
-                unsubscribeSnapshot = onSnapshot(
-                    syncDocRef,
-                    (snapshot) => {
-                        if (!snapshot.exists()) return;
-                        const data = snapshot.data() || {};
-                        if (!Array.isArray(data.appointments)) return;
-
-                        const remoteList = sanitizeCloudAppointments(data.appointments);
-                        const remoteSerialized = JSON.stringify(remoteList);
-                        const localSerialized = JSON.stringify(state.appointments);
-
-                        if (remoteSerialized !== localSerialized) {
-                            isApplyingRemote = true;
-                            state.appointments = remoteList;
-                            localStorage.setItem(STORAGE_KEY, remoteSerialized);
-                            renderAll();
-                            isApplyingRemote = false;
-                        }
-                        updateSyncBadge('synced', `Sincronizado (${roomCode})`);
-                    },
-                    (err) => {
-                        console.error('Erro no listener de sincronização:', err);
-                        updateSyncBadge('offline', 'Salvo neste aparelho');
-                    }
-                );
+                    setSyncBadge('synced', `Sincronizado (${cleanCode})`);
+                }, (err) => {
+                    console.error('Erro no listener RTDB:', err);
+                    setSyncBadge('error', 'Erro de conexão');
+                });
             } catch (err) {
-                console.error('Erro ao conectar sala de sincronização:', err);
-                updateSyncBadge('offline', 'Salvo neste aparelho');
+                console.error('Erro ao conectar sala RTDB:', err);
+                setSyncBadge('error', 'Verifique Regras do RTDB');
             }
-        }
-
-        window.reconnectCloudSync = async function reconnectCloudSync(roomCode) {
-            if (!rawConfig) {
-                showToast(`Código "${roomCode}" salvo neste aparelho. Para sincronizar em tempo real no GitHub, conecte sua base na nuvem.`, 'info');
-                updateSyncBadge('offline', `Código: ${roomCode}`);
-                return;
-            }
-            if (!db || !currentUser) {
-                await initCloudSync(roomCode);
-                return;
-            }
-            await connectRoom(roomCode);
-            showToast(`Sincronizado com o código "${roomCode}"!`, 'success');
         };
 
-        async function initCloudSync(overrideRoomCode = '') {
-            const roomCode = (overrideRoomCode || (typeof getSyncCode === 'function' ? getSyncCode() : '')).trim().toLowerCase();
-
-            if (!rawConfig) {
-                updateSyncBadge('offline', 'Salvo neste aparelho');
-                return;
-            }
-
+        function startRTDB() {
             try {
-                updateSyncBadge('syncing', 'Conectando...');
-                const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
-                const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (!auth.currentUser) {
-                    if (initialToken) {
-                        await signInWithCustomToken(auth, initialToken);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                }
-
-                currentUser = auth.currentUser;
-                if (!currentUser) {
-                    updateSyncBadge('offline', 'Salvo neste aparelho');
-                    return;
-                }
-
-                if (!roomCode) {
-                    updateSyncBadge('offline', 'Toque p/ sincronizar');
-                    return;
-                }
-
-                await connectRoom(roomCode);
+                const app = getApps().length > 0 ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+                db = getDatabase(app);
+                const code = typeof getSyncCode === 'function' ? getSyncCode() : DEFAULT_SYNC_CODE;
+                window.__connectRTDBRoom(code, false);
             } catch (err) {
-                console.error('Falha ao iniciar sincronização:', err);
-                updateSyncBadge('offline', 'Salvo neste aparelho');
+                console.error('Falha ao iniciar Firebase RTDB:', err);
+                setSyncBadge('error', 'Erro ao conectar');
             }
         }
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => initCloudSync());
+            document.addEventListener('DOMContentLoaded', startRTDB);
         } else {
-            initCloudSync();
+            startRTDB();
         }
     </script>
 </body>
