@@ -442,9 +442,30 @@
 
             <!-- Extrato Detalhado por Tatuagem -->
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 shadow-xl space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 id="finance-table-heading" class="text-sm font-semibold text-zinc-200">Extrato do Mês</h3>
-                    <span id="finance-table-count" class="px-2.5 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0 lançamentos</span>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 id="finance-table-heading" class="text-sm font-semibold text-zinc-200">Extrato do Mês</h3>
+                        <span id="finance-table-count" class="px-2.5 py-0.5 text-xs rounded-full bg-dark-800 text-zinc-300 border border-dark-700">0 lançamentos</span>
+                    </div>
+
+                    <!-- Botões de exportação do extrato -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportMonthValuesOnly()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition-colors">
+                            <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                            <span>Mês (Só Valores)</span>
+                        </button>
+                        <button type="button" onclick="exportDayAllEntries()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-200 text-xs font-medium transition-colors">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400"></i>
+                            <span>Dia (Todos)</span>
+                        </button>
+                        <button type="button" onclick="exportMonthAllEntries()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-200 text-xs font-medium transition-colors">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-brand-400"></i>
+                            <span>Mês (Todos)</span>
+                        </button>
+                    </div>
                 </div>
                 <div id="finance-ledger-list" class="space-y-2.5"></div>
             </div>
@@ -1430,6 +1451,148 @@
         }
 
         // --- BACKUP: EXPORTAR E IMPORTAR JSON ---
+        function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Exporta apenas os valores financeiros do mês selecionado (concluídos)
+        function exportMonthValuesOnly() {
+            const todayISO = getDateOffsetISO(0);
+            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
+            const monthEntries = state.appointments
+                .filter(app => app.date && app.date.startsWith(selectedMonth) && app.status === 'concluido')
+                .map(app => ({
+                    ...app,
+                    price: normalizePriceValue(app.price),
+                    depositAmount: normalizePriceValue(app.depositAmount)
+                }))
+                .filter(app => app.price > 0 || app.depositAmount > 0)
+                .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
+
+            if (monthEntries.length === 0) {
+                showToast('Não há valores concluídos no mês selecionado para exportar.', 'warning');
+                return;
+            }
+
+            const totalBruto = monthEntries.reduce((sum, item) => sum + item.price, 0);
+            const studioCut = totalBruto * 0.30;
+            const totalLiquido = Math.max(0, totalBruto - studioCut);
+
+            const lines = [
+                ...monthEntries.map(item => formatCurrencyBRL(item.price)),
+                '',
+                `Total Bruto: ${formatCurrencyBRL(totalBruto)}`,
+                `30% Estúdio: ${formatCurrencyBRL(studioCut)}`,
+                `Total Líquido: ${formatCurrencyBRL(totalLiquido)}`
+            ];
+
+            downloadTextFile(`extrato-valores-${selectedMonth}.txt`, lines.join('\n'));
+            showToast('Extrato do mês (somente valores) exportado!', 'success');
+        }
+
+        // Exporta todos os lançamentos do dia atual (independente de valor ou status)
+        function exportDayAllEntries() {
+            const todayISO = getDateOffsetISO(0);
+            const targetDate = (state.filterMode === 'specific' && state.specificDate)
+                ? state.specificDate
+                : todayISO;
+
+            // Normaliza qualquer data (YYYY-MM-DD ou DD/MM/YYYY) para YYYY-MM-DD para evitar divergência de formato
+            const normalizeDateISO = (rawDate) => {
+                const str = String(rawDate || '').trim().slice(0, 10);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+                const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+                return str;
+            };
+
+            const normalizedTarget = normalizeDateISO(targetDate);
+
+            const dayEntries = state.appointments
+                .filter(app => app && normalizeDateISO(app.date) === normalizedTarget && app.status === 'concluido')
+                .map(app => {
+                    const price = normalizePriceValue(app.price);
+                    const depositAmount = normalizePriceValue(app.depositAmount);
+                    // Usa o valor da tatuagem; se não houver valor total preenchido, usa o sinal pago como referência
+                    const effectiveValue = price > 0 ? price : depositAmount;
+                    return {
+                        ...app,
+                        price,
+                        depositAmount,
+                        effectiveValue
+                    };
+                })
+                .filter(app => app.effectiveValue > 0)
+                .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+
+            if (dayEntries.length === 0) {
+                showToast(`Não há valores concluídos em ${formatDateBR(normalizedTarget)} para exportar.`, 'warning');
+                return;
+            }
+
+            const totalBruto = dayEntries.reduce((sum, item) => sum + item.effectiveValue, 0);
+            const studioCut = totalBruto * 0.30;
+            const totalLiquido = Math.max(0, totalBruto - studioCut);
+
+            const lines = [
+                ...dayEntries.map(item => formatCurrencyBRL(item.effectiveValue)),
+                '',
+                `Total Bruto: ${formatCurrencyBRL(totalBruto)}`,
+                `30% Estúdio: ${formatCurrencyBRL(studioCut)}`,
+                `Total Líquido: ${formatCurrencyBRL(totalLiquido)}`
+            ];
+
+            downloadTextFile(`extrato-dia-${normalizedTarget}.txt`, lines.join('\n'));
+            showToast(`Extrato de ${formatDateBR(normalizedTarget)} exportado!`, 'success');
+        }
+
+        // Exporta todos os lançamentos do mês selecionado em CSV (abre fácil no Excel/Planilhas)
+        function exportMonthAllEntries() {
+            const todayISO = getDateOffsetISO(0);
+            const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
+            const monthEntries = state.appointments
+                .filter(app => app.date && app.date.startsWith(selectedMonth))
+                .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
+
+            if (monthEntries.length === 0) {
+                showToast('Não há lançamentos no mês selecionado para exportar.', 'warning');
+                return;
+            }
+
+            const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const header = ['Data', 'Hora', 'Cliente', 'Telefone', 'Status', 'Valor Tattoo', 'Sinal Pago', '30% Estúdio', 'Seu 70%', 'Observações'].map(escapeCSV).join(';');
+            const rows = monthEntries.map(item => {
+                const price = normalizePriceValue(item.price);
+                const deposit = normalizePriceValue(item.depositAmount);
+                const studio = price * 0.30;
+                const net = Math.max(0, price - studio);
+                const statusLabel = (STATUS_CONFIG[item.status] && STATUS_CONFIG[item.status].label) || item.status || 'Pendente';
+                return [
+                    formatDateBR(item.date),
+                    item.time,
+                    item.name,
+                    item.phone,
+                    statusLabel,
+                    price.toFixed(2).replace('.', ','),
+                    deposit.toFixed(2).replace('.', ','),
+                    studio.toFixed(2).replace('.', ','),
+                    net.toFixed(2).replace('.', ','),
+                    item.notes
+                ].map(escapeCSV).join(';');
+            });
+
+            downloadTextFile(`extrato-mes-todos-${selectedMonth}.csv`, '\uFEFF' + [header, ...rows].join('\n'), 'text/csv;charset=utf-8');
+            showToast('Extrato do mês (todos os lançamentos) exportado em CSV!', 'success');
+        }
+
         function exportBackup() {
             if (state.appointments.length === 0) {
                 showToast('Não há agendamentos para exportar.', 'warning');
@@ -1452,13 +1615,15 @@
         }
 
         function importBackup(event) {
-            const file = event.target.files[0];
+            const inputEl = (event && event.target) ? event.target : document.getElementById('import-backup-input');
+            const file = inputEl && inputEl.files ? inputEl.files[0] : null;
             if (!file) return;
 
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
+                    const rawContent = e && e.target ? e.target.result : reader.result;
+                    const parsed = JSON.parse(String(rawContent || ''));
                     const imported = Array.isArray(parsed)
                         ? parsed
                         : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
@@ -1489,14 +1654,14 @@
 
                             state.appointments.push({
                                 id: targetId,
-                                date: item.date,
-                                time: item.time,
-                                name: item.name || item.clientName || 'Cliente',
+                                date: String(item.date).trim(),
+                                time: String(item.time).trim(),
+                                name: String(item.name || item.clientName || 'Cliente').trim(),
                                 phone: applyPhoneMask(item.phone || ''),
                                 price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
                                 depositAmount: depositAmt,
                                 depositPaid: isDepPaid,
-                                notes: item.notes || item.style || '',
+                                notes: String(item.notes || item.style || ''),
                                 status: STATUS_CONFIG[rawStatus] ? rawStatus : 'pendente'
                             });
                             existingIds.add(targetId);
@@ -1508,10 +1673,16 @@
                     renderAll();
                     showToast(`${addedCount} agendamento(s) importado(s) com sucesso!`, 'success');
                 } catch (err) {
+                    console.error('Erro ao importar backup:', err);
                     showToast('Arquivo de backup inválido ou corrompido.', 'error');
                 } finally {
-                    event.target.value = '';
+                    if (inputEl) inputEl.value = '';
                 }
+            };
+            reader.onerror = () => {
+                console.error('Erro ao ler arquivo:', reader.error);
+                showToast('Falha ao ler o arquivo.', 'error');
+                if (inputEl) inputEl.value = '';
             };
             reader.readAsText(file);
         }
