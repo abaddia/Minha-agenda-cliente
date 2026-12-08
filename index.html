@@ -1044,7 +1044,8 @@
         function getSyncCode() {
             const urlCode = new URLSearchParams(window.location.search).get('sync');
             if (urlCode && urlCode.trim()) return urlCode.trim().toLowerCase();
-            return (localStorage.getItem('maik_rocha_sync_code_v1') || '').trim().toLowerCase();
+            const saved = (localStorage.getItem('maik_rocha_sync_code_v1') || '').trim().toLowerCase();
+            return saved || 'maik-tattoo-2026';
         }
 
         function openSyncModal() {
@@ -2066,8 +2067,18 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAcpnx7Q7_I6D3Ajgsxv03Kac0TurwU638",
+            authDomain: "agenda-2026-2027-560d1.firebaseapp.com",
+            databaseURL: "https://agenda-2026-2027-560d1-default-rtdb.firebaseio.com",
+            projectId: "agenda-2026-2027-560d1",
+            storageBucket: "agenda-2026-2027-560d1.firebasestorage.app",
+            messagingSenderId: "909458205933",
+            appId: "1:909458205933:web:432d5e16ed98d66610f0e4"
+        };
+
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'maik-rocha-tattoo-agenda';
-        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : '';
+        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : DEFAULT_FIREBASE_CONFIG;
         const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
 
         let db = null;
