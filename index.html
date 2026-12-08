@@ -1098,6 +1098,13 @@
                 return;
             }
             localStorage.setItem('maik_rocha_sync_code_v1', cleanCode);
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('sync', cleanCode);
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {
+                console.warn('Não foi possível atualizar parâmetro sync na URL:', e);
+            }
             closeSyncModal();
             if (typeof window.reconnectCloudSync === 'function') {
                 window.reconnectCloudSync(cleanCode);
@@ -2198,8 +2205,8 @@
 
         window.reconnectCloudSync = async function reconnectCloudSync(roomCode) {
             if (!rawConfig) {
-                showToast('Ambiente sem configuração de nuvem ativa; dados salvos neste aparelho.', 'info');
-                updateSyncBadge('offline', 'Salvo neste aparelho');
+                showToast(`Código "${roomCode}" salvo neste aparelho. Para sincronizar em tempo real no GitHub, conecte sua base na nuvem.`, 'info');
+                updateSyncBadge('offline', `Código: ${roomCode}`);
                 return;
             }
             if (!db || !currentUser) {
