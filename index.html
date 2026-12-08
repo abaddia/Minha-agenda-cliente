@@ -81,6 +81,12 @@
 
             <!-- Contadores Rápidos e Backup -->
             <div class="flex items-center gap-2 sm:gap-3">
+                <div id="sync-status-badge" title="Sincronização em nuvem"
+                    class="flex items-center gap-1.5 bg-dark-950 border border-dark-800 px-2.5 py-1.5 rounded-xl text-xs text-zinc-400">
+                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                    <span id="sync-status-text" class="hidden sm:inline">Sincronizando...</span>
+                </div>
+
                 <div class="hidden md:flex items-center gap-2 bg-dark-950 border border-dark-800 px-3 py-1.5 rounded-xl text-xs">
                     <span class="text-zinc-400">Hoje:</span>
                     <span id="stat-today" class="font-bold text-brand-400">0</span>
@@ -1915,6 +1921,167 @@
                 "'": '&#39;',
                 '"': '&quot;'
             }[tag]));
+        }
+    </script>
+
+    <!-- Sincronização em tempo real via Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'maik-rocha-tattoo-agenda';
+        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : '';
+        const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let syncDocRef = null;
+        let isApplyingRemote = false;
+
+        function updateSyncBadge(mode, label) {
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            if (!dot || !text) return;
+
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                mode === 'synced' ? 'bg-emerald-400' :
+                mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
+                mode === 'offline' ? 'bg-rose-400' : 'bg-zinc-500'
+            );
+            text.textContent = label;
+        }
+
+        function sanitizeCloudAppointments(list) {
+            if (!Array.isArray(list)) return [];
+            return list
+                .filter(item => item && typeof item === 'object')
+                .map((item, idx) => {
+                    const depositAmt = typeof item.depositAmount === 'number'
+                        ? item.depositAmount
+                        : parseCurrencyToNumber(item.depositAmount);
+                    const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
+                    return {
+                        id: String(item.id || `apt-cloud-${Date.now()}-${idx}`),
+                        date: String(item.date || getDateOffsetISO(0)),
+                        time: String(item.time || '14:00'),
+                        name: String(item.name || item.clientName || 'Cliente'),
+                        phone: applyPhoneMask(item.phone || ''),
+                        price: typeof item.price === 'number' ? item.price : parseCurrencyToNumber(item.price),
+                        paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
+                        depositAmount: depositAmt,
+                        depositPaid: isDepPaid,
+                        notes: String(item.notes || item.style || ''),
+                        status: STATUS_CONFIG[item.status] ? item.status : 'pendente'
+                    };
+                });
+        }
+
+        async function pushAppointmentsToCloud(appointmentsList) {
+            if (!db || !currentUser || !syncDocRef || isApplyingRemote) return;
+            try {
+                updateSyncBadge('syncing', 'Salvando...');
+                await setDoc(syncDocRef, {
+                    appointments: sanitizeCloudAppointments(appointmentsList),
+                    updatedAt: new Date().toISOString(),
+                    ownerUid: currentUser.uid
+                }, { merge: true });
+                updateSyncBadge('synced', 'Sincronizado');
+            } catch (err) {
+                console.error('Erro ao sincronizar na nuvem:', err);
+                updateSyncBadge('offline', 'Local');
+            }
+        }
+
+        // Envolve saveAppointments para enviar alterações automaticamente para a nuvem
+        const originalSaveAppointments = window.saveAppointments || saveAppointments;
+        window.saveAppointments = function wrappedSaveAppointments() {
+            originalSaveAppointments();
+            pushAppointmentsToCloud(state.appointments);
+        };
+
+        async function initCloudSync() {
+            if (!rawConfig) {
+                updateSyncBadge('offline', 'Local');
+                return;
+            }
+
+            try {
+                updateSyncBadge('syncing', 'Conectando...');
+                const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (initialToken) {
+                    await signInWithCustomToken(auth, initialToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    updateSyncBadge('offline', 'Local');
+                    return;
+                }
+
+                // Caminho privado do usuário autenticado seguindo as regras do Firestore
+                syncDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'agenda_state', 'main');
+
+                const snap = await getDoc(syncDocRef);
+                if (snap.exists() && Array.isArray(snap.data().appointments)) {
+                    const cloudItems = sanitizeCloudAppointments(snap.data().appointments);
+                    if (cloudItems.length > 0 || state.appointments.length === 0) {
+                        isApplyingRemote = true;
+                        state.appointments = cloudItems;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+                        renderAll();
+                        isApplyingRemote = false;
+                    } else if (state.appointments.length > 0) {
+                        await pushAppointmentsToCloud(state.appointments);
+                    }
+                } else if (state.appointments.length > 0) {
+                    await pushAppointmentsToCloud(state.appointments);
+                }
+
+                updateSyncBadge('synced', 'Sincronizado');
+
+                onSnapshot(
+                    syncDocRef,
+                    (snapshot) => {
+                        if (!snapshot.exists()) return;
+                        const data = snapshot.data() || {};
+                        if (!Array.isArray(data.appointments)) return;
+
+                        const remoteList = sanitizeCloudAppointments(data.appointments);
+                        const remoteSerialized = JSON.stringify(remoteList);
+                        const localSerialized = JSON.stringify(state.appointments);
+
+                        if (remoteSerialized !== localSerialized) {
+                            isApplyingRemote = true;
+                            state.appointments = remoteList;
+                            localStorage.setItem(STORAGE_KEY, remoteSerialized);
+                            renderAll();
+                            isApplyingRemote = false;
+                        }
+                        updateSyncBadge('synced', 'Sincronizado');
+                    },
+                    (err) => {
+                        console.error('Erro no listener de sincronização:', err);
+                        updateSyncBadge('offline', 'Local');
+                    }
+                );
+            } catch (err) {
+                console.error('Falha ao iniciar sincronização:', err);
+                updateSyncBadge('offline', 'Local');
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCloudSync);
+        } else {
+            initCloudSync();
         }
     </script>
 </body>
