@@ -81,11 +81,11 @@
 
             <!-- Contadores Rápidos e Backup -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <div id="sync-status-badge" title="Sincronização em nuvem"
-                    class="flex items-center gap-1.5 bg-dark-950 border border-dark-800 px-2.5 py-1.5 rounded-xl text-xs text-zinc-400">
+                <button type="button" id="sync-status-badge" onclick="openSyncModal()" title="Configurar sincronização entre celular e computador"
+                    class="flex items-center gap-1.5 bg-dark-950 hover:bg-dark-800 border border-dark-800 px-2.5 py-1.5 rounded-xl text-xs text-zinc-300 transition-colors cursor-pointer">
                     <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
-                    <span id="sync-status-text" class="hidden sm:inline">Sincronizando...</span>
-                </div>
+                    <span id="sync-status-text" class="hidden sm:inline">Sincronizar</span>
+                </button>
 
                 <div class="hidden md:flex items-center gap-2 bg-dark-950 border border-dark-800 px-3 py-1.5 rounded-xl text-xs">
                     <span class="text-zinc-400">Hoje:</span>
@@ -131,6 +131,61 @@
             </div>
         </nav>
     </header>
+
+    <!-- Modal de Sincronização Entre Dispositivos -->
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-dark-900 border border-dark-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Sincronizar Celular e PC</h3>
+                        <p class="text-xs text-zinc-400">Use o mesmo código nos dois aparelhos</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSyncModal()" class="p-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="sync-room-code-input" class="block text-xs font-medium text-zinc-300">
+                    Código da sua Agenda
+                </label>
+                <div class="flex gap-2">
+                    <input type="text" id="sync-room-code-input" placeholder="Ex: maik-tattoo-2026"
+                        class="flex-1 px-3.5 py-2.5 bg-dark-950 border border-dark-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-500">
+                    <button type="button" onclick="generateNewSyncCode()" title="Gerar novo código"
+                        class="px-3 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-200">
+                        Gerar
+                    </button>
+                </div>
+                <p class="text-[11px] text-zinc-500">
+                    Digite esse mesmo código no seu celular para puxar e atualizar os mesmos agendamentos.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800">
+                <button type="button" onclick="copySyncCode()"
+                    class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-zinc-200 flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Copiar código</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeSyncModal()"
+                        class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-xs font-medium text-zinc-300">
+                        Fechar
+                    </button>
+                    <button type="button" onclick="saveAndConnectSyncCode()"
+                        class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-semibold text-white shadow-lg shadow-brand-600/20">
+                        Conectar e Sincronizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Conteúdo Principal -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -732,7 +787,11 @@
         function saveAppointments() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
             updateStats();
+            if (typeof window.__syncCloudAppointments === 'function') {
+                window.__syncCloudAppointments(state.appointments);
+            }
         }
+        window.saveAppointments = saveAppointments;
 
         // --- UTILITÁRIOS DE DATA ---
         function getDateOffsetISO(daysOffset = 0) {
@@ -976,6 +1035,76 @@
         window.startEdit = startEdit;
         window.cycleStatus = cycleStatus;
         window.requestDelete = requestDelete;
+        window.openSyncModal = openSyncModal;
+        window.closeSyncModal = closeSyncModal;
+        window.generateNewSyncCode = generateNewSyncCode;
+        window.copySyncCode = copySyncCode;
+        window.saveAndConnectSyncCode = saveAndConnectSyncCode;
+
+        function getSyncCode() {
+            const urlCode = new URLSearchParams(window.location.search).get('sync');
+            if (urlCode && urlCode.trim()) return urlCode.trim().toLowerCase();
+            return (localStorage.getItem('maik_rocha_sync_code_v1') || '').trim().toLowerCase();
+        }
+
+        function openSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            const input = document.getElementById('sync-room-code-input');
+            if (input) {
+                input.value = getSyncCode();
+            }
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            setTimeout(() => input && input.focus(), 50);
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function generateNewSyncCode() {
+            const randomPart = Math.random().toString(36).substring(2, 7);
+            const code = `maik-agenda-${randomPart}`;
+            const input = document.getElementById('sync-room-code-input');
+            if (input) input.value = code;
+        }
+
+        function copySyncCode() {
+            const input = document.getElementById('sync-room-code-input');
+            const code = (input ? input.value : getSyncCode()).trim();
+            if (!code) {
+                showToast('Digite ou gere um código primeiro.', 'warning');
+                return;
+            }
+            if (input) {
+                input.select();
+                document.execCommand('copy');
+            }
+            showToast(`Código "${code}" copiado!`, 'success');
+        }
+
+        function saveAndConnectSyncCode() {
+            const input = document.getElementById('sync-room-code-input');
+            const cleanCode = (input ? input.value : '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+            if (!cleanCode || cleanCode.length < 4) {
+                showToast('Use um código com pelo menos 4 letras ou números.', 'warning');
+                return;
+            }
+            localStorage.setItem('maik_rocha_sync_code_v1', cleanCode);
+            closeSyncModal();
+            if (typeof window.reconnectCloudSync === 'function') {
+                window.reconnectCloudSync(cleanCode);
+            } else {
+                showToast(`Código "${cleanCode}" salvo!`, 'success');
+            }
+        }
 
         // --- RENDERIZAÇÃO DA ABA CLIENTES ---
         function renderClientsList() {
@@ -1926,7 +2055,7 @@
 
     <!-- Sincronização em tempo real via Firestore -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1938,6 +2067,7 @@
         let auth = null;
         let currentUser = null;
         let syncDocRef = null;
+        let unsubscribeSnapshot = null;
         let isApplyingRemote = false;
 
         function updateSyncBadge(mode, label) {
@@ -1948,7 +2078,7 @@
             dot.className = 'w-2 h-2 rounded-full ' + (
                 mode === 'synced' ? 'bg-emerald-400' :
                 mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
-                mode === 'offline' ? 'bg-rose-400' : 'bg-zinc-500'
+                mode === 'offline' ? 'bg-zinc-400' : 'bg-zinc-500'
             );
             text.textContent = label;
         }
@@ -1990,45 +2120,33 @@
                 updateSyncBadge('synced', 'Sincronizado');
             } catch (err) {
                 console.error('Erro ao sincronizar na nuvem:', err);
-                updateSyncBadge('offline', 'Local');
+                updateSyncBadge('offline', 'Salvo neste aparelho');
             }
         }
 
-        // Envolve saveAppointments para enviar alterações automaticamente para a nuvem
         const originalSaveAppointments = window.saveAppointments || saveAppointments;
         window.saveAppointments = function wrappedSaveAppointments() {
             originalSaveAppointments();
             pushAppointmentsToCloud(state.appointments);
         };
 
-        async function initCloudSync() {
-            if (!rawConfig) {
-                updateSyncBadge('offline', 'Local');
+        async function connectRoom(roomCode) {
+            if (typeof unsubscribeSnapshot === 'function') {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+
+            if (!db || !currentUser || !roomCode) {
+                syncDocRef = null;
+                updateSyncBadge('offline', 'Salvo neste aparelho');
                 return;
             }
 
+            // Documento compartilhado pela chave/código da agenda para permitir uso entre celular e computador
+            syncDocRef = doc(db, 'artifacts', appId, 'public', 'data', `agenda_rooms_${roomCode}`);
+
             try {
-                updateSyncBadge('syncing', 'Conectando...');
-                const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (initialToken) {
-                    await signInWithCustomToken(auth, initialToken);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                currentUser = auth.currentUser;
-                if (!currentUser) {
-                    updateSyncBadge('offline', 'Local');
-                    return;
-                }
-
-                // Caminho privado do usuário autenticado seguindo as regras do Firestore
-                syncDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'agenda_state', 'main');
-
+                updateSyncBadge('syncing', 'Sincronizando...');
                 const snap = await getDoc(syncDocRef);
                 if (snap.exists() && Array.isArray(snap.data().appointments)) {
                     const cloudItems = sanitizeCloudAppointments(snap.data().appointments);
@@ -2045,9 +2163,9 @@
                     await pushAppointmentsToCloud(state.appointments);
                 }
 
-                updateSyncBadge('synced', 'Sincronizado');
+                updateSyncBadge('synced', `Sincronizado (${roomCode})`);
 
-                onSnapshot(
+                unsubscribeSnapshot = onSnapshot(
                     syncDocRef,
                     (snapshot) => {
                         if (!snapshot.exists()) return;
@@ -2065,21 +2183,76 @@
                             renderAll();
                             isApplyingRemote = false;
                         }
-                        updateSyncBadge('synced', 'Sincronizado');
+                        updateSyncBadge('synced', `Sincronizado (${roomCode})`);
                     },
                     (err) => {
                         console.error('Erro no listener de sincronização:', err);
-                        updateSyncBadge('offline', 'Local');
+                        updateSyncBadge('offline', 'Salvo neste aparelho');
                     }
                 );
             } catch (err) {
+                console.error('Erro ao conectar sala de sincronização:', err);
+                updateSyncBadge('offline', 'Salvo neste aparelho');
+            }
+        }
+
+        window.reconnectCloudSync = async function reconnectCloudSync(roomCode) {
+            if (!rawConfig) {
+                showToast('Ambiente sem configuração de nuvem ativa; dados salvos neste aparelho.', 'info');
+                updateSyncBadge('offline', 'Salvo neste aparelho');
+                return;
+            }
+            if (!db || !currentUser) {
+                await initCloudSync(roomCode);
+                return;
+            }
+            await connectRoom(roomCode);
+            showToast(`Sincronizado com o código "${roomCode}"!`, 'success');
+        };
+
+        async function initCloudSync(overrideRoomCode = '') {
+            const roomCode = (overrideRoomCode || (typeof getSyncCode === 'function' ? getSyncCode() : '')).trim().toLowerCase();
+
+            if (!rawConfig) {
+                updateSyncBadge('offline', 'Salvo neste aparelho');
+                return;
+            }
+
+            try {
+                updateSyncBadge('syncing', 'Conectando...');
+                const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+                const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (!auth.currentUser) {
+                    if (initialToken) {
+                        await signInWithCustomToken(auth, initialToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    updateSyncBadge('offline', 'Salvo neste aparelho');
+                    return;
+                }
+
+                if (!roomCode) {
+                    updateSyncBadge('offline', 'Toque p/ sincronizar');
+                    return;
+                }
+
+                await connectRoom(roomCode);
+            } catch (err) {
                 console.error('Falha ao iniciar sincronização:', err);
-                updateSyncBadge('offline', 'Local');
+                updateSyncBadge('offline', 'Salvo neste aparelho');
             }
         }
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initCloudSync);
+            document.addEventListener('DOMContentLoaded', () => initCloudSync());
         } else {
             initCloudSync();
         }
