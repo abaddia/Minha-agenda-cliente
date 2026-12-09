@@ -458,6 +458,29 @@
                 </div>
             </div>
 
+            <!-- Card de Resumo: Clientes que Não Vieram (em vermelho) -->
+            <div class="bg-dark-900 border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                        <i data-lucide="user-x" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <p class="text-xs font-bold text-rose-400 uppercase tracking-wider">Não Veio (Faltas)</p>
+                            <span id="fin-card-noshow-period-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Mês selecionado</span>
+                        </div>
+                        <p id="fin-card-noshow-total" class="text-lg sm:text-xl font-bold text-rose-400 mt-0.5">R$ 0,00</p>
+                        <p id="fin-card-noshow-sub" class="text-[11px] text-rose-300/80 mt-0.5">0 clientes não vieram no período (não somado ao faturamento)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <button type="button" id="toggle-noshow-filter-btn" onclick="toggleFinanceNoShowOnly()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        <span id="toggle-noshow-filter-label">Ver só "Não veio"</span>
+                    </button>
+                </div>
+            </div>
+
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -576,6 +599,15 @@
                 cardAccent: 'border-l-4 border-l-sky-500/80',
                 timeBoxClasses: 'border-sky-500/30 bg-sky-500/5',
                 timeTextClasses: 'text-sky-300',
+                next: 'nao_veio'
+            },
+            nao_veio: {
+                label: 'Não veio',
+                icon: 'user-x',
+                classes: 'bg-rose-500/15 text-rose-400 border-rose-500/40 hover:bg-rose-500/25',
+                cardAccent: 'border-l-4 border-l-rose-500',
+                timeBoxClasses: 'border-rose-500/40 bg-rose-500/10',
+                timeTextClasses: 'text-rose-400',
                 next: 'pendente'
             }
         };
@@ -597,58 +629,13 @@
             pendingDeleteId: null,
             financePeriod: 'month',
             financeMonth: '',
-            paymentFilter: 'all'
+            paymentFilter: 'all',
+            financeOnlyNoShow: false
         };
 
-        function escapeHTML(str) {
-            return String(str || '').replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag]));
-        }
-
-        function normalizePaymentMethod(rawMethod) {
-            const val = String(rawMethod || '').toLowerCase().trim();
-            if (val.includes('cart') || val.includes('card') || val.includes('crédit') || val.includes('débit')) return 'cartao';
-            if (val.includes('dinh') || val.includes('cash') || val.includes('espéc')) return 'dinheiro';
-            return 'pix';
-        }
-
-        function applyPhoneMask(value) {
-            let digits = String(value || '').replace(/\D/g, '');
-            if (digits.length > 11) digits = digits.slice(0, 11);
-            if (digits.length > 7) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-            if (digits.length > 2) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-            if (digits.length > 0) return `(${digits}`;
-            return '';
-        }
-
-        function applyCurrencyMask(value) {
-            const digits = String(value || '').replace(/\D/g, '');
-            if (!digits) return '';
-            const numericValue = parseInt(digits, 10) / 100;
-            if (numericValue === 0) return '';
-            return formatCurrencyBRL(numericValue);
-        }
-
-        function parseCurrencyToNumber(formattedValue) {
-            if (typeof formattedValue === 'number') return Number.isFinite(formattedValue) ? formattedValue : 0;
-            if (!formattedValue) return 0;
-            const digits = String(formattedValue).replace(/\D/g, '');
-            if (!digits) return 0;
-            return parseInt(digits, 10) / 100;
-        }
-
-        function formatCurrencyBRL(amount) {
-            return (Number(amount) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function getDateOffsetISO(daysOffset = 0) {
+        function getDateOffsetISO(offsetDays = 0) {
             const d = new Date();
-            d.setDate(d.getDate() + daysOffset);
+            d.setDate(d.getDate() + offsetDays);
             const y = d.getFullYear();
             const m = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
@@ -656,67 +643,115 @@
         }
 
         function formatDateBR(isoDate) {
-            if (!isoDate || !isoDate.includes('-')) return '';
-            const [y, m, d] = isoDate.split('-');
-            return `${d}/${m}/${y}`;
-        }
-
-        function formatMonthLabel(ym) {
-            if (!ym || !ym.includes('-')) return '';
-            const [y, m] = ym.split('-');
-            const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-            const idx = Math.max(0, Math.min(11, parseInt(m, 10) - 1));
-            return `${months[idx]} de ${y}`;
+            if (!isoDate || typeof isoDate !== 'string') return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
 
         function getDayOfWeekName(isoDate) {
-            if (!isoDate || !isoDate.includes('-')) return '';
+            if (!isoDate) return '';
             const [y, m, d] = isoDate.split('-').map(Number);
-            const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-            return days[new Date(y, m - 1, d).getDay()] || '';
+            if (!y || !m || !d) return '';
+            const dt = new Date(y, m - 1, d);
+            const names = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            return names[dt.getDay()] || '';
         }
 
-        function normalizeAppointmentItem(item, idx = 0) {
-            const depositAmt = parseCurrencyToNumber(item.depositAmount ?? item.deposit);
-            const isDepPaid = Boolean(item.depositPaid) || depositAmt > 0 || item.status === 'sinal_pago';
+        function formatCurrencyBRL(value) {
+            const num = typeof value === 'number' ? value : parseCurrencyToNumber(value);
+            return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function parseCurrencyToNumber(val) {
+            if (typeof val === 'number') return isFinite(val) ? val : 0;
+            if (!val) return 0;
+            const str = String(val).trim();
+            if (/^\d+(\.\d+)?$/.test(str)) return parseFloat(str) || 0;
+            const digits = str.replace(/\D/g, '');
+            if (!digits) return 0;
+            return parseInt(digits, 10) / 100;
+        }
+
+        function applyCurrencyMask(inputEl) {
+            if (!inputEl) return;
+            const digits = String(inputEl.value || '').replace(/\D/g, '');
+            if (!digits) {
+                inputEl.value = '';
+                return;
+            }
+            const amount = parseInt(digits, 10) / 100;
+            inputEl.value = formatCurrencyBRL(amount);
+        }
+
+        function applyPhoneMask(inputEl) {
+            if (!inputEl) return;
+            let digits = String(inputEl.value || '').replace(/\D/g, '').slice(0, 11);
+            if (digits.length > 6) {
+                inputEl.value = digits.length === 11
+                    ? `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+                    : `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+            } else if (digits.length > 2) {
+                inputEl.value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+            } else if (digits.length > 0) {
+                inputEl.value = `(${digits}`;
+            } else {
+                inputEl.value = '';
+            }
+        }
+
+        function normalizePaymentMethod(method) {
+            const m = String(method || '').toLowerCase().trim();
+            if (m === 'cartao' || m === 'cartão') return 'cartao';
+            if (m === 'dinheiro') return 'dinheiro';
+            return 'pix';
+        }
+
+        function normalizeAppointmentItem(raw, idx = 0) {
+            const item = raw && typeof raw === 'object' ? raw : {};
+            const validStatuses = Object.keys(STATUS_CONFIG);
+            const depositPaid = Boolean(item.depositPaid);
+            let status = validStatuses.includes(item.status) ? item.status : (depositPaid ? 'sinal_pago' : 'pendente');
             return {
-                id: String(item.id || `apt-${Date.now()}-${idx}`),
+                id: String(item.id || `apt_${Date.now()}_${idx}`),
                 date: String(item.date || getDateOffsetISO(0)),
                 time: String(item.time || '14:00'),
-                name: String(item.name || item.clientName || 'Cliente').trim(),
-                phone: applyPhoneMask(item.phone || ''),
+                name: String(item.name || 'Cliente sem nome').trim(),
+                phone: String(item.phone || '').trim(),
                 price: parseCurrencyToNumber(item.price),
-                depositAmount: depositAmt,
-                paymentMethod: normalizePaymentMethod(item.paymentMethod || item.payment || item.formaPagamento),
-                notes: String(item.notes || item.style || '').trim(),
-                depositPaid: isDepPaid,
-                status: STATUS_CONFIG[item.status] ? item.status : 'pendente'
+                paymentMethod: normalizePaymentMethod(item.paymentMethod),
+                depositPaid,
+                depositAmount: parseCurrencyToNumber(item.depositAmount),
+                notes: String(item.notes || '').trim(),
+                status,
+                createdAt: String(item.createdAt || new Date().toISOString())
             };
         }
 
         function loadAppointmentsFromLocalStorage() {
-            const keys = [STORAGE_KEY, 'agenda_web_appointments_v1', 'tattoo_agenda_appointments_v1', 'maik_rocha_tattoo_v1'];
-            for (const key of keys) {
-                const raw = localStorage.getItem(key);
-                if (!raw) continue;
-                try {
-                    const parsed = JSON.parse(raw);
-                    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
-                    if (Array.isArray(list)) {
-                        state.appointments = list.map((item, i) => normalizeAppointmentItem(item, i));
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
-                        return;
-                    }
-                } catch (e) {
-                    console.warn('Erro ao ler localStorage:', key, e);
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    state.appointments = [];
+                    return;
                 }
+                const parsed = JSON.parse(raw);
+                state.appointments = Array.isArray(parsed)
+                    ? parsed.map((item, i) => normalizeAppointmentItem(item, i))
+                    : [];
+            } catch (err) {
+                console.error('Erro ao carregar agendamentos do localStorage:', err);
+                state.appointments = [];
             }
         }
 
-        function saveAppointments(skipCloudPush = false) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
-            updateStats();
-            if (!skipCloudPush && typeof window.__pushAppointmentsToRTDB === 'function') {
+        function saveAppointments(skipCloud = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+            } catch (err) {
+                console.error('Erro ao salvar agendamentos no localStorage:', err);
+            }
+            if (!skipCloud && typeof window.__pushAppointmentsToRTDB === 'function') {
                 window.__pushAppointmentsToRTDB(state.appointments);
             }
         }
@@ -724,13 +759,10 @@
 
         function getSyncCode() {
             try {
-                const urlParam = new URLSearchParams(window.location.search).get('sync');
-                if (urlParam && urlParam.trim()) {
-                    return urlParam.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || DEFAULT_SYNC_CODE;
-                }
-            } catch (e) {}
-            const saved = (localStorage.getItem(SYNC_CODE_KEY) || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return saved || DEFAULT_SYNC_CODE;
+                return localStorage.getItem(SYNC_CODE_KEY) || DEFAULT_SYNC_CODE;
+            } catch (e) {
+                return DEFAULT_SYNC_CODE;
+            }
         }
 
         function openSyncModal() {
@@ -741,8 +773,6 @@
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-            setTimeout(() => input && input.focus(), 50);
         }
 
         function closeSyncModal() {
@@ -755,331 +785,124 @@
 
         function generateNewSyncCode() {
             const input = document.getElementById('sync-room-code-input');
-            if (input) input.value = `maik-agenda-${Math.random().toString(36).substring(2, 7)}`;
+            const rand = Math.random().toString(36).substring(2, 7);
+            if (input) input.value = `maik-tattoo-${rand}`;
         }
 
         function copySyncCode() {
             const input = document.getElementById('sync-room-code-input');
-            const code = (input ? input.value : getSyncCode()).trim();
-            if (!code) return;
-            if (input) {
-                input.select();
-                document.execCommand('copy');
-            }
-            showToast(`Código "${code}" copiado!`, 'success');
+            if (!input || !input.value) return;
+            input.select();
+            document.execCommand('copy');
+            showToast('Código copiado!', 'success');
         }
 
         function saveAndConnectSyncCode() {
             const input = document.getElementById('sync-room-code-input');
-            const cleanCode = (input ? input.value : '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            if (!cleanCode || cleanCode.length < 4) {
-                showToast('Use um código com pelo menos 4 letras ou números.', 'warning');
-                return;
-            }
-            localStorage.setItem(SYNC_CODE_KEY, cleanCode);
+            const clean = String((input && input.value) || DEFAULT_SYNC_CODE)
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9-_]/g, '') || DEFAULT_SYNC_CODE;
             try {
-                const url = new URL(window.location.href);
-                url.searchParams.set('sync', cleanCode);
-                window.history.replaceState({}, '', url.toString());
+                localStorage.setItem(SYNC_CODE_KEY, clean);
             } catch (e) {}
             closeSyncModal();
             if (typeof window.__connectRTDBRoom === 'function') {
-                window.__connectRTDBRoom(cleanCode, true);
-            } else {
-                showToast(`Código "${cleanCode}" salvo!`, 'success');
+                window.__connectRTDBRoom(clean, true);
             }
         }
 
         function selectPaymentMethod(method) {
             const normalized = normalizePaymentMethod(method);
-            const hidden = document.getElementById('input-payment-method');
-            if (hidden) hidden.value = normalized;
-
+            const hiddenInput = document.getElementById('input-payment-method');
+            if (hiddenInput) hiddenInput.value = normalized;
             document.querySelectorAll('.payment-method-btn').forEach(btn => {
-                const selected = btn.dataset.paymentMethod === normalized;
-                btn.className = selected
+                const isSelected = btn.getAttribute('data-payment-method') === normalized;
+                btn.className = isSelected
                     ? 'payment-method-btn px-3 py-2 rounded-xl bg-brand-600/20 border border-brand-500 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm'
                     : 'payment-method-btn px-3 py-2 rounded-xl bg-dark-950 hover:bg-dark-800 border border-dark-700 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5';
             });
         }
 
-        function setPaymentFilter(filter) {
-            state.paymentFilter = ['all', 'pix', 'cartao', 'dinheiro'].includes(filter) ? filter : 'all';
-            document.querySelectorAll('.pay-filter-btn').forEach(btn => {
-                const active = btn.dataset.payFilter === state.paymentFilter;
-                btn.className = active
-                    ? 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
-                    : 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
-            });
-            renderFinanceSection();
-        }
-
         function initDefaultFormValues() {
             const todayISO = getDateOffsetISO(0);
-            document.getElementById('input-date').value = todayISO;
-            selectPaymentMethod('pix');
-            state.financeMonth = todayISO.slice(0, 7);
+            const dateInput = document.getElementById('input-date');
+            const timeInput = document.getElementById('input-time');
             const monthPicker = document.getElementById('finance-month-picker');
-            if (monthPicker) monthPicker.value = state.financeMonth;
+            if (dateInput && !dateInput.value) dateInput.value = todayISO;
+            if (timeInput && !timeInput.value) timeInput.value = '14:00';
+            if (!state.financeMonth) state.financeMonth = todayISO.slice(0, 7);
+            if (monthPicker && !monthPicker.value) monthPicker.value = state.financeMonth;
+            selectPaymentMethod('pix');
         }
 
         function renderQuickTimeChips() {
             const container = document.getElementById('quick-time-chips');
-            container.innerHTML = QUICK_TIMES.map(time => `
-                <button type="button" onclick="selectQuickTime('${time}')"
-                    class="px-2.5 py-1 rounded-lg bg-dark-950 hover:bg-dark-800 border border-dark-800 hover:border-dark-600 text-xs text-zinc-300 transition-colors">
-                    ${time}
+            if (!container) return;
+            container.innerHTML = QUICK_TIMES.map(t => `
+                <button type="button" onclick="setQuickTime('${t}')" class="px-2.5 py-1 rounded-lg bg-dark-950 hover:bg-dark-800 border border-dark-800 hover:border-brand-500/40 text-xs text-zinc-300 transition-colors">
+                    ${t}
                 </button>
             `).join('');
         }
 
-        function selectQuickTime(time) {
-            document.getElementById('input-time').value = time;
-            checkScheduleConflict();
+        function setQuickTime(timeStr) {
+            const timeInput = document.getElementById('input-time');
+            if (timeInput) {
+                timeInput.value = timeStr;
+                checkScheduleConflict();
+            }
         }
 
         function checkScheduleConflict() {
-            const dateVal = document.getElementById('input-date').value;
-            const timeVal = document.getElementById('input-time').value;
-            const warningBox = document.getElementById('conflict-warning');
+            const dateVal = document.getElementById('input-date')?.value || '';
+            const timeVal = document.getElementById('input-time')?.value || '';
+            const warningEl = document.getElementById('conflict-warning');
             const warningText = document.getElementById('conflict-warning-text');
+            if (!warningEl || !warningText) return;
 
             if (!dateVal || !timeVal) {
-                warningBox.classList.add('hidden');
+                warningEl.classList.add('hidden');
                 return;
             }
-
-            const conflict = state.appointments.find(app =>
-                app.date === dateVal && app.time === timeVal && app.id !== state.editingId
+            const conflict = state.appointments.find(a =>
+                a.date === dateVal &&
+                a.time === timeVal &&
+                a.id !== state.editingId &&
+                a.status !== 'nao_veio'
             );
-
             if (conflict) {
-                warningText.textContent = `Atenção: "${conflict.name}" já está marcado(a) em ${formatDateBR(dateVal)} às ${timeVal}.`;
-                warningBox.classList.remove('hidden');
+                warningText.textContent = `Atenção: ${conflict.name} já está agendado(a) em ${formatDateBR(dateVal)} às ${timeVal}.`;
+                warningEl.classList.remove('hidden');
             } else {
-                warningBox.classList.add('hidden');
+                warningEl.classList.add('hidden');
             }
-        }
-
-        function setupEventListeners() {
-            document.getElementById('input-phone').addEventListener('input', e => {
-                e.target.value = applyPhoneMask(e.target.value);
-            });
-            document.getElementById('input-price').addEventListener('input', e => {
-                e.target.value = applyCurrencyMask(e.target.value);
-            });
-            document.getElementById('input-deposit-amount').addEventListener('input', e => {
-                e.target.value = applyCurrencyMask(e.target.value);
-                if (parseCurrencyToNumber(e.target.value) > 0) {
-                    document.getElementById('input-deposit-paid').checked = true;
-                }
-            });
-            document.getElementById('input-date').addEventListener('change', checkScheduleConflict);
-            document.getElementById('input-time').addEventListener('input', checkScheduleConflict);
-            document.getElementById('appointment-form').addEventListener('submit', handleFormSubmit);
-
-            document.getElementById('filter-specific-date').addEventListener('change', e => {
-                if (e.target.value) {
-                    state.specificDate = e.target.value;
-                    setFilterMode('specific');
-                }
-            });
-
-            document.getElementById('finance-month-picker').addEventListener('change', e => {
-                if (e.target.value) {
-                    state.financeMonth = e.target.value;
-                    renderFinanceSection();
-                }
-            });
-
-            document.getElementById('search-input').addEventListener('input', e => {
-                state.searchQuery = e.target.value.trim().toLowerCase();
-                document.getElementById('clear-search-btn').classList.toggle('hidden', !state.searchQuery);
-                renderAppointmentsList();
-            });
-
-            document.getElementById('clients-search-input').addEventListener('input', e => {
-                state.clientsSearch = e.target.value.trim().toLowerCase();
-                renderClientsList();
-            });
-
-            const importInput = document.getElementById('import-backup-input');
-            document.getElementById('import-backup-btn').addEventListener('click', () => {
-                importInput.value = '';
-                importInput.click();
-            });
-            importInput.addEventListener('change', importBackup);
-
-            document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
-            document.getElementById('modal-confirm-btn').addEventListener('click', confirmDelete);
         }
 
         function switchMainTab(tabName) {
-            if (!['agenda', 'clientes', 'financeiro'].includes(tabName)) return;
             state.activeTab = tabName;
-
-            document.querySelectorAll('.main-tab-panel').forEach(panel => {
-                panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-            });
+            document.querySelectorAll('.main-tab-panel').forEach(panel => panel.classList.add('hidden'));
+            const targetPanel = document.getElementById(`tab-${tabName}`);
+            if (targetPanel) targetPanel.classList.remove('hidden');
 
             document.querySelectorAll('.main-tab-btn').forEach(btn => {
-                const isActive = btn.dataset.mainTab === tabName;
+                const isActive = btn.getAttribute('data-main-tab') === tabName;
                 btn.className = isActive
                     ? 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-dark-800 text-white shadow-sm'
                     : 'main-tab-btn flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200';
             });
-
             renderAll();
-        }
-
-        function cancelEdit() {
-            state.editingId = null;
-            document.getElementById('edit-id').value = '';
-            document.getElementById('appointment-form').reset();
-            initDefaultFormValues();
-            document.getElementById('form-title').textContent = 'Novo Agendamento';
-            document.getElementById('form-subtitle').textContent = 'Cadastre um cliente na sua agenda';
-            document.getElementById('submit-btn-text').textContent = 'Salvar na Agenda';
-            document.getElementById('cancel-edit-btn').classList.add('hidden');
-            document.getElementById('conflict-warning').classList.add('hidden');
-        }
-
-        function handleFormSubmit(event) {
-            event.preventDefault();
-
-            const dateVal = document.getElementById('input-date').value.trim();
-            const timeVal = document.getElementById('input-time').value.trim();
-            const nameVal = document.getElementById('input-name').value.trim();
-            const phoneVal = document.getElementById('input-phone').value.trim();
-            const priceNum = parseCurrencyToNumber(document.getElementById('input-price').value);
-            const paymentMethod = normalizePaymentMethod(document.getElementById('input-payment-method').value);
-            const depositAmt = parseCurrencyToNumber(document.getElementById('input-deposit-amount').value);
-            const depositPaid = document.getElementById('input-deposit-paid').checked || depositAmt > 0;
-            const notesVal = document.getElementById('input-notes').value.trim();
-            const phoneDigits = phoneVal.replace(/\D/g, '');
-
-            if (!dateVal) return showToast('Selecione a data do agendamento.', 'warning');
-            if (!timeVal) return showToast('Informe o horário do agendamento.', 'warning');
-            if (!nameVal) return showToast('Digite o nome do cliente.', 'warning');
-            if (phoneDigits.length < 10) return showToast('Informe um celular válido com DDD.', 'warning');
-
-            if (state.editingId) {
-                const idx = state.appointments.findIndex(a => a.id === state.editingId);
-                if (idx !== -1) {
-                    const prevStatus = state.appointments[idx].status;
-                    state.appointments[idx] = {
-                        ...state.appointments[idx],
-                        date: dateVal,
-                        time: timeVal,
-                        name: nameVal,
-                        phone: phoneVal,
-                        price: priceNum,
-                        paymentMethod,
-                        depositAmount: depositAmt,
-                        depositPaid,
-                        notes: notesVal,
-                        status: STATUS_CONFIG[prevStatus] ? prevStatus : 'pendente'
-                    };
-                    saveAppointments();
-                    cancelEdit();
-                    renderAll();
-                    showToast('Agendamento atualizado!', 'success');
-                    return;
-                }
-            }
-
-            state.appointments.push({
-                id: `apt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                date: dateVal,
-                time: timeVal,
-                name: nameVal,
-                phone: phoneVal,
-                price: priceNum,
-                paymentMethod,
-                depositAmount: depositAmt,
-                depositPaid,
-                notes: notesVal,
-                status: depositPaid ? 'sinal_pago' : 'pendente'
-            });
-
-            saveAppointments();
-            cancelEdit();
-            renderAll();
-            showToast('Cliente adicionado à agenda!', 'success');
-        }
-
-        function startEdit(id) {
-            const app = state.appointments.find(item => item.id === id);
-            if (!app) return;
-
-            switchMainTab('agenda');
-            state.editingId = app.id;
-            document.getElementById('edit-id').value = app.id;
-            document.getElementById('input-date').value = app.date || getDateOffsetISO(0);
-            document.getElementById('input-time').value = app.time || '';
-            document.getElementById('input-name').value = app.name || '';
-            document.getElementById('input-phone').value = applyPhoneMask(app.phone || '');
-            document.getElementById('input-price').value = Number(app.price) > 0 ? formatCurrencyBRL(app.price) : '';
-            selectPaymentMethod(app.paymentMethod);
-
-            const dep = parseCurrencyToNumber(app.depositAmount);
-            document.getElementById('input-deposit-amount').value = dep > 0 ? formatCurrencyBRL(dep) : '';
-            document.getElementById('input-deposit-paid').checked = Boolean(app.depositPaid) || dep > 0 || app.status === 'sinal_pago';
-            document.getElementById('input-notes').value = app.notes || '';
-
-            document.getElementById('form-title').textContent = 'Editar Agendamento';
-            document.getElementById('form-subtitle').textContent = `Editando atendimento de ${app.name}`;
-            document.getElementById('submit-btn-text').textContent = 'Atualizar Agendamento';
-            document.getElementById('cancel-edit-btn').classList.remove('hidden');
-
-            checkScheduleConflict();
-            document.getElementById('input-name').focus();
-        }
-
-        function cycleStatus(id) {
-            const idx = state.appointments.findIndex(item => item.id === id);
-            if (idx === -1) return;
-            const cur = state.appointments[idx].status || 'pendente';
-            state.appointments[idx].status = STATUS_CONFIG[cur]?.next || 'confirmado';
-            saveAppointments();
-            renderAll();
-        }
-
-        function requestDelete(id) {
-            const app = state.appointments.find(item => item.id === id);
-            if (!app) return;
-            state.pendingDeleteId = id;
-            document.getElementById('confirm-modal-text').textContent =
-                `Deseja realmente excluir o agendamento de "${app.name}" no dia ${formatDateBR(app.date)} às ${app.time}?`;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            state.pendingDeleteId = null;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmDelete() {
-            if (!state.pendingDeleteId) return;
-            if (state.editingId === state.pendingDeleteId) cancelEdit();
-            state.appointments = state.appointments.filter(item => item.id !== state.pendingDeleteId);
-            saveAppointments();
-            closeConfirmModal();
-            renderAll();
-            showToast('Agendamento excluído.', 'info');
         }
 
         function setFilterMode(mode) {
             state.filterMode = mode;
-            if (mode !== 'specific') {
-                document.getElementById('filter-specific-date').value = '';
-            }
+            state.specificDate = '';
+            const specInput = document.getElementById('filter-specific-date');
+            if (specInput) specInput.value = '';
+
             document.querySelectorAll('.filter-tab').forEach(btn => {
-                btn.className = btn.dataset.filter === mode
+                const isSelected = btn.getAttribute('data-filter') === mode;
+                btn.className = isSelected
                     ? 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white shadow-sm'
                     : 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
             });
@@ -1088,484 +911,696 @@
 
         function clearSearch() {
             state.searchQuery = '';
-            document.getElementById('search-input').value = '';
-            document.getElementById('clear-search-btn').classList.add('hidden');
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchInput) searchInput.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
             renderAppointmentsList();
+        }
+
+        function cycleAppointmentStatus(id) {
+            const idx = state.appointments.findIndex(a => a.id === id);
+            if (idx === -1) return;
+            const current = state.appointments[idx];
+            const cfg = STATUS_CONFIG[current.status] || STATUS_CONFIG.pendente;
+            const nextStatus = cfg.next || 'pendente';
+            state.appointments[idx] = { ...current, status: nextStatus };
+            saveAppointments();
+            renderAll();
+            const nextCfg = STATUS_CONFIG[nextStatus] || STATUS_CONFIG.pendente;
+            showToast(`Status de ${current.name}: ${nextCfg.label}`, nextStatus === 'nao_veio' ? 'error' : 'info');
+        }
+
+        function startEditAppointment(id) {
+            const apt = state.appointments.find(a => a.id === id);
+            if (!apt) return;
+            state.editingId = apt.id;
+            switchMainTab('agenda');
+
+            document.getElementById('edit-id').value = apt.id;
+            document.getElementById('input-date').value = apt.date;
+            document.getElementById('input-time').value = apt.time;
+            document.getElementById('input-name').value = apt.name;
+            document.getElementById('input-phone').value = apt.phone;
+            document.getElementById('input-price').value = apt.price > 0 ? formatCurrencyBRL(apt.price) : '';
+            selectPaymentMethod(apt.paymentMethod);
+            document.getElementById('input-deposit-paid').checked = Boolean(apt.depositPaid);
+            document.getElementById('input-deposit-amount').value = apt.depositAmount > 0 ? formatCurrencyBRL(apt.depositAmount) : '';
+            document.getElementById('input-notes').value = apt.notes || '';
+
+            document.getElementById('form-title').textContent = 'Editar Agendamento';
+            document.getElementById('form-subtitle').textContent = `Editando ${apt.name}`;
+            document.getElementById('submit-btn-text').textContent = 'Atualizar Agendamento';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            checkScheduleConflict();
+            document.getElementById('form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cancelEdit() {
+            state.editingId = null;
+            const form = document.getElementById('appointment-form');
+            if (form) form.reset();
+            document.getElementById('edit-id').value = '';
+            initDefaultFormValues();
+            document.getElementById('form-title').textContent = 'Novo Agendamento';
+            document.getElementById('form-subtitle').textContent = 'Cadastre um cliente na sua agenda';
+            document.getElementById('submit-btn-text').textContent = 'Salvar na Agenda';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('conflict-warning')?.classList.add('hidden');
+        }
+
+        function requestDeleteAppointment(id) {
+            const apt = state.appointments.find(a => a.id === id);
+            if (!apt) return;
+            state.pendingDeleteId = id;
+            const textEl = document.getElementById('confirm-modal-text');
+            if (textEl) {
+                textEl.textContent = `Tem certeza que deseja remover o agendamento de "${apt.name}" (${formatDateBR(apt.date)} às ${apt.time})? Esta ação não pode ser desfeita.`;
+            }
+            const modal = document.getElementById('confirm-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeDeleteModal() {
+            state.pendingDeleteId = null;
+            const modal = document.getElementById('confirm-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function confirmDeleteAppointment() {
+            if (!state.pendingDeleteId) return;
+            const id = state.pendingDeleteId;
+            state.appointments = state.appointments.filter(a => a.id !== id);
+            if (state.editingId === id) cancelEdit();
+            saveAppointments();
+            closeDeleteModal();
+            renderAll();
+            showToast('Agendamento removido.', 'info');
+        }
+
+        function handleAppointmentFormSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('input-date').value;
+            const time = document.getElementById('input-time').value;
+            const name = document.getElementById('input-name').value.trim();
+            const phone = document.getElementById('input-phone').value.trim();
+            const price = parseCurrencyToNumber(document.getElementById('input-price').value);
+            const paymentMethod = normalizePaymentMethod(document.getElementById('input-payment-method').value);
+            const depositPaid = document.getElementById('input-deposit-paid').checked;
+            const depositAmount = parseCurrencyToNumber(document.getElementById('input-deposit-amount').value);
+            const notes = document.getElementById('input-notes').value.trim();
+
+            if (!date || !time || !name || !phone) {
+                showToast('Preencha data, hora, nome e WhatsApp do cliente.', 'warning');
+                return;
+            }
+
+            if (state.editingId) {
+                const idx = state.appointments.findIndex(a => a.id === state.editingId);
+                if (idx !== -1) {
+                    const prev = state.appointments[idx];
+                    let nextStatus = prev.status;
+                    if (depositPaid && prev.status === 'pendente') nextStatus = 'sinal_pago';
+                    state.appointments[idx] = {
+                        ...prev,
+                        date,
+                        time,
+                        name,
+                        phone,
+                        price,
+                        paymentMethod,
+                        depositPaid,
+                        depositAmount,
+                        notes,
+                        status: nextStatus
+                    };
+                    showToast('Agendamento atualizado com sucesso!', 'success');
+                }
+            } else {
+                const newItem = {
+                    id: `apt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    date,
+                    time,
+                    name,
+                    phone,
+                    price,
+                    paymentMethod,
+                    depositPaid,
+                    depositAmount,
+                    notes,
+                    status: depositPaid ? 'sinal_pago' : 'pendente',
+                    createdAt: new Date().toISOString()
+                };
+                state.appointments.push(newItem);
+                showToast('Agendamento salvo na agenda!', 'success');
+            }
+
+            saveAppointments();
+            cancelEdit();
+            renderAll();
         }
 
         function updateStats() {
             const todayISO = getDateOffsetISO(0);
-            document.getElementById('stat-today').textContent = state.appointments.filter(a => a.date === todayISO).length;
-            document.getElementById('stat-upcoming').textContent = state.appointments.filter(a => a.date >= todayISO).length;
+            const todayCount = state.appointments.filter(a => a.date === todayISO && a.status !== 'nao_veio').length;
+            const upcomingCount = state.appointments.filter(a => a.date > todayISO && a.status !== 'nao_veio').length;
+            const todayEl = document.getElementById('stat-today');
+            const upEl = document.getElementById('stat-upcoming');
+            if (todayEl) todayEl.textContent = String(todayCount);
+            if (upEl) upEl.textContent = String(upcomingCount);
+        }
+
+        function buildWhatsAppLink(apt) {
+            const digits = String(apt.phone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            const fullPhone = digits.startsWith('55') ? digits : `55${digits}`;
+            const msg = encodeURIComponent(`Olá ${apt.name}! Passando para confirmar sua sessão de tattoo no dia ${formatDateBR(apt.date)} às ${apt.time}.`);
+            return `https://wa.me/${fullPhone}?text=${msg}`;
         }
 
         function renderAppointmentsList() {
             const container = document.getElementById('appointments-container');
-            const headingEl = document.querySelector('#list-heading span:first-child');
+            const headingEl = document.getElementById('list-heading');
             const countBadge = document.getElementById('list-count-badge');
+            if (!container) return;
+
             const todayISO = getDateOffsetISO(0);
             const tomorrowISO = getDateOffsetISO(1);
+            const query = state.searchQuery.trim().toLowerCase();
 
-            let filtered = [...state.appointments];
-            if (state.searchQuery) {
-                headingEl.textContent = 'Resultados da busca';
-                filtered = filtered.filter(app =>
-                    app.name.toLowerCase().includes(state.searchQuery) ||
-                    app.phone.replace(/\D/g, '').includes(state.searchQuery.replace(/\D/g, ''))
-                );
+            let labelText = 'Agenda de Hoje';
+            let filtered = state.appointments.slice();
+
+            if (state.specificDate) {
+                labelText = `Agenda de ${formatDateBR(state.specificDate)}`;
+                filtered = filtered.filter(a => a.date === state.specificDate);
+            } else if (state.filterMode === 'today') {
+                labelText = 'Agenda de Hoje';
+                filtered = filtered.filter(a => a.date === todayISO);
+            } else if (state.filterMode === 'tomorrow') {
+                labelText = 'Agenda de Amanhã';
+                filtered = filtered.filter(a => a.date === tomorrowISO);
+            } else if (state.filterMode === 'upcoming') {
+                labelText = 'Próximos Agendamentos';
+                filtered = filtered.filter(a => a.date >= todayISO);
+            } else if (state.filterMode === 'sinal_pago') {
+                labelText = 'Clientes com Sinal Pago';
+                filtered = filtered.filter(a => a.depositPaid || a.status === 'sinal_pago');
             } else {
-                switch (state.filterMode) {
-                    case 'today':
-                        headingEl.textContent = `Agenda de Hoje (${formatDateBR(todayISO)})`;
-                        filtered = filtered.filter(app => app.date === todayISO);
-                        break;
-                    case 'tomorrow':
-                        headingEl.textContent = `Agenda de Amanhã (${formatDateBR(tomorrowISO)})`;
-                        filtered = filtered.filter(app => app.date === tomorrowISO);
-                        break;
-                    case 'upcoming':
-                        headingEl.textContent = 'Próximos Agendamentos';
-                        filtered = filtered.filter(app => app.date >= todayISO);
-                        break;
-                    case 'sinal_pago':
-                        headingEl.textContent = 'Agendamentos com Sinal Pago';
-                        filtered = filtered.filter(app => app.status === 'sinal_pago' || Boolean(app.depositPaid));
-                        break;
-                    case 'specific':
-                        headingEl.textContent = `Dia ${formatDateBR(state.specificDate)} (${getDayOfWeekName(state.specificDate)})`;
-                        filtered = filtered.filter(app => app.date === state.specificDate);
-                        break;
-                    default:
-                        headingEl.textContent = 'Todos os Agendamentos';
-                        break;
-                }
+                labelText = 'Todos os Agendamentos';
+            }
+
+            if (query) {
+                filtered = filtered.filter(a =>
+                    a.name.toLowerCase().includes(query) ||
+                    a.phone.toLowerCase().includes(query) ||
+                    (a.notes && a.notes.toLowerCase().includes(query))
+                );
             }
 
             filtered.sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
-            countBadge.textContent = filtered.length;
+
+            if (headingEl && headingEl.firstElementChild) {
+                headingEl.firstElementChild.textContent = labelText;
+            }
+            if (countBadge) countBadge.textContent = String(filtered.length);
 
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-10 text-center flex flex-col items-center justify-center">
-                        <div class="w-12 h-12 rounded-2xl bg-dark-850 border border-dark-800 flex items-center justify-center text-zinc-500 mb-3">
-                            <i data-lucide="calendar-off" class="w-6 h-6"></i>
-                        </div>
-                        <p class="text-sm font-medium text-zinc-300">Nenhum cliente agendado neste período</p>
-                        <p class="text-xs text-zinc-500 mt-1 max-w-xs">Use o formulário ao lado para adicionar um novo horário na sua agenda.</p>
+                    <div class="bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-8 text-center">
+                        <p class="text-sm font-medium text-zinc-400">Nenhum agendamento encontrado neste filtro.</p>
+                        <p class="text-xs text-zinc-500 mt-1">Cadastre um novo horário no formulário ao lado ou altere o filtro.</p>
                     </div>
                 `;
-                lucide.createIcons();
                 return;
             }
 
-            container.innerHTML = filtered.map(app => {
-                const statusKey = app.status || 'pendente';
-                const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.pendente;
-                const formattedDate = formatDateBR(app.date);
-                const dayName = getDayOfWeekName(app.date);
-                const isToday = app.date === todayISO;
-                const isConcluded = statusKey === 'concluido';
-                const depositAmt = parseCurrencyToNumber(app.depositAmount);
-                const hasDeposit = Boolean(app.depositPaid) || depositAmt > 0 || statusKey === 'sinal_pago';
-                const hasPrice = Number(app.price) > 0;
-                const formattedPrice = hasPrice ? formatCurrencyBRL(app.price) : '';
-                const remainingAmount = hasPrice && depositAmt > 0 ? Math.max(0, Number(app.price) - depositAmt) : 0;
-
-                const cleanDigits = app.phone.replace(/\D/g, '');
-                const waNumber = cleanDigits.startsWith('55') ? cleanDigits : `55${cleanDigits}`;
-                const priceNotice = hasPrice
-                    ? (depositAmt > 0
-                        ? ` Valor total: ${formattedPrice} (Sinal pago: ${formatCurrencyBRL(depositAmt)} | Restante: ${formatCurrencyBRL(remainingAmount)}).`
-                        : ` Valor combinado: ${formattedPrice}.`)
-                    : (depositAmt > 0 ? ` Sinal pago: ${formatCurrencyBRL(depositAmt)}.` : '');
-                const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Olá ${app.name}, tudo bem? Passando para confirmar sua sessão de tattoo no dia ${formattedDate} às ${app.time}!${priceNotice}`)}`;
+            container.innerHTML = filtered.map(apt => {
+                const st = STATUS_CONFIG[apt.status] || STATUS_CONFIG.pendente;
+                const waUrl = buildWhatsAppLink(apt);
+                const priceBadge = apt.price > 0
+                    ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold">${formatCurrencyBRL(apt.price)}</span>`
+                    : '';
+                const depositBadge = apt.depositPaid
+                    ? `<span class="px-2 py-0.5 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-medium">Sinal${apt.depositAmount > 0 ? ': ' + formatCurrencyBRL(apt.depositAmount) : ''}</span>`
+                    : '';
 
                 return `
-                    <div class="bg-dark-900 border border-dark-800 hover:border-dark-700 ${statusInfo.cardAccent} rounded-2xl p-4 sm:p-5 shadow-md transition-all ${isConcluded ? 'opacity-70' : ''}">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex items-start sm:items-center gap-4">
-                                <div class="bg-dark-950 border ${statusInfo.timeBoxClasses} rounded-xl px-3.5 py-2.5 text-center shrink-0 min-w-[82px]">
-                                    <div class="text-base sm:text-lg font-bold ${statusInfo.timeTextClasses} leading-none">${escapeHTML(app.time)}</div>
-                                    <div class="text-[11px] text-zinc-400 mt-1 font-medium">
-                                        ${isToday ? '<span class="text-emerald-400">Hoje</span>' : formattedDate.slice(0, 5)}
-                                    </div>
+                    <article class="bg-dark-900 border border-dark-800 ${st.cardAccent} rounded-2xl p-4 shadow-lg transition-all hover:border-dark-700">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3.5">
+                                <div class="px-3 py-2 rounded-xl border ${st.timeBoxClasses} text-center shrink-0 min-w-[74px]">
+                                    <div class="text-sm font-bold ${st.timeTextClasses}">${escapeHTML(apt.time)}</div>
+                                    <div class="text-[10px] text-zinc-400 mt-0.5">${formatDateBR(apt.date).slice(0, 5)}</div>
                                 </div>
+
                                 <div class="space-y-1 min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <h4 class="font-semibold text-white text-base truncate ${isConcluded ? 'line-through text-zinc-400' : ''}">${escapeHTML(app.name)}</h4>
-                                        <button type="button" onclick="cycleStatus('${app.id}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${statusInfo.classes}">
-                                            <i data-lucide="${statusInfo.icon}" class="w-3 h-3"></i>
-                                            <span>${statusInfo.label}</span>
-                                        </button>
-                                        ${hasDeposit && statusKey !== 'sinal_pago' ? `
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                                                <i data-lucide="badge-dollar-sign" class="w-3 h-3 text-violet-400"></i>
-                                                <span>${depositAmt > 0 ? `Sinal: ${escapeHTML(formatCurrencyBRL(depositAmt))}` : 'Sinal Pago'}</span>
-                                            </span>
-                                        ` : ''}
-                                        ${hasPrice ? `
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                                <i data-lucide="banknote" class="w-3 h-3 text-emerald-400"></i>
-                                                <span>${escapeHTML(formattedPrice)}${depositAmt > 0 ? ` • Restante: ${escapeHTML(formatCurrencyBRL(remainingAmount))}` : ''}</span>
-                                            </span>
-                                        ` : ''}
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHTML(apt.name)}</h4>
+                                        ${priceBadge}
+                                        ${depositBadge}
                                     </div>
-                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
-                                        <span class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-brand-400"></i>${escapeHTML(app.phone)}</span>
-                                        <span class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400"></i>${dayName}, ${formattedDate}</span>
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
+                                        <span>${escapeHTML(apt.phone)}</span>
+                                        <span>•</span>
+                                        <span>${PAYMENT_LABELS[normalizePaymentMethod(apt.paymentMethod)]}</span>
                                     </div>
-                                    ${app.notes ? `<p class="text-xs text-zinc-400 truncate flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-amber-400 shrink-0"></i><span>${escapeHTML(app.notes)}</span></p>` : ''}
+                                    ${apt.notes ? `<p class="text-xs text-zinc-300/90 pt-0.5">${escapeHTML(apt.notes)}</p>` : ''}
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80 w-full sm:w-auto justify-end">
-                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                                    <span>WhatsApp</span>
-                                </a>
-                                <button type="button" onclick="startEdit('${app.id}')" class="p-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-300 hover:text-white transition-colors" title="Editar">
+
+                            <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
+                                <button type="button" onclick="cycleAppointmentStatus('${apt.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${st.classes}">
+                                    <i data-lucide="${st.icon}" class="w-3.5 h-3.5"></i>
+                                    <span>${st.label}</span>
+                                </button>
+
+                                ${waUrl ? `
+                                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" title="Chamar no WhatsApp" class="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-400 transition-colors">
+                                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                    </a>
+                                ` : ''}
+
+                                <button type="button" onclick="startEditAppointment('${apt.id}')" title="Editar agendamento" class="p-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-dark-700 text-zinc-300 transition-colors">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
-                                <button type="button" onclick="requestDelete('${app.id}')" class="p-2 rounded-xl bg-dark-800 hover:bg-rose-500/20 border border-dark-700 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-colors" title="Excluir">
+
+                                <button type="button" onclick="requestDeleteAppointment('${apt.id}')" title="Excluir agendamento" class="p-2 rounded-xl bg-dark-800 hover:bg-rose-500/20 border border-dark-700 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition-colors">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 `;
             }).join('');
-            lucide.createIcons();
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function renderClientsList() {
             const container = document.getElementById('clients-list-container');
+            if (!container) return;
+
+            const query = state.clientsSearch.trim().toLowerCase();
             const map = new Map();
-            state.appointments.forEach(app => {
-                const digits = (app.phone || '').replace(/\D/g, '');
-                const key = (app.name || '').trim().toLowerCase() + '|' + digits;
+
+            state.appointments.forEach(apt => {
+                const key = (apt.phone.replace(/\D/g, '') || apt.name.toLowerCase());
                 if (!map.has(key)) {
-                    map.set(key, { name: app.name || 'Cliente', phone: app.phone || '', visits: 0, lastDate: app.date });
+                    map.set(key, {
+                        name: apt.name,
+                        phone: apt.phone,
+                        sessions: 0,
+                        completed: 0,
+                        noShows: 0,
+                        totalSpent: 0,
+                        lastDate: apt.date
+                    });
                 }
                 const entry = map.get(key);
-                entry.visits += 1;
-                if (app.date >= entry.lastDate) {
-                    entry.lastDate = app.date;
-                    entry.name = app.name;
-                    entry.phone = app.phone;
+                entry.sessions += 1;
+                if (apt.status === 'concluido') {
+                    entry.completed += 1;
+                    entry.totalSpent += parseCurrencyToNumber(apt.price);
+                } else if (apt.status === 'nao_veio') {
+                    entry.noShows += 1;
+                }
+                if (apt.date > entry.lastDate) {
+                    entry.lastDate = apt.date;
+                    entry.name = apt.name;
+                    entry.phone = apt.phone;
                 }
             });
 
             let clients = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
-            if (state.clientsSearch) {
-                clients = clients.filter(c =>
-                    c.name.toLowerCase().includes(state.clientsSearch) ||
-                    (c.phone || '').replace(/\D/g, '').includes(state.clientsSearch.replace(/\D/g, ''))
-                );
+            if (query) {
+                clients = clients.filter(c => c.name.toLowerCase().includes(query) || c.phone.toLowerCase().includes(query));
             }
 
             if (clients.length === 0) {
-                container.innerHTML = `<div class="col-span-full bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-8 text-center text-xs text-zinc-400">Nenhum cliente encontrado.</div>`;
+                container.innerHTML = `
+                    <div class="col-span-full bg-dark-900/60 border border-dashed border-dark-800 rounded-2xl p-8 text-center">
+                        <p class="text-sm text-zinc-400">Nenhum cliente encontrado.</p>
+                    </div>
+                `;
                 return;
             }
 
-            container.innerHTML = clients.map(client => {
-                const digits = (client.phone || '').replace(/\D/g, '');
-                const waNumber = digits.startsWith('55') ? digits : `55${digits}`;
-                return `
-                    <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 shadow-md flex flex-col justify-between gap-3">
+            container.innerHTML = clients.map(c => `
+                <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 shadow-md space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
                         <div>
-                            <div class="font-semibold text-white text-sm">${escapeHTML(client.name)}</div>
-                            <div class="text-xs text-zinc-400 mt-1">${escapeHTML(client.phone || 'Sem telefone')}</div>
+                            <h3 class="text-sm font-bold text-white">${escapeHTML(c.name)}</h3>
+                            <p class="text-xs text-zinc-400">${escapeHTML(c.phone || 'Sem telefone')}</p>
                         </div>
-                        <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-dark-800">
-                            <span>${client.visits} ${client.visits === 1 ? 'sessão' : 'sessões'}</span>
-                            <span>Última: ${formatDateBR(client.lastDate)}</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            ${digits.length >= 10 ? `
-                                <a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-colors">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                                    <span>WhatsApp</span>
-                                </a>
-                            ` : `<span></span>`}
-                            <button type="button" onclick="quickScheduleClient('${encodeURIComponent(client.name)}', '${encodeURIComponent(client.phone || '')}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors">
-                                Agendar
-                            </button>
-                        </div>
+                        <span class="px-2 py-0.5 rounded-lg bg-dark-800 text-xs text-zinc-300 border border-dark-700">${c.sessions} sessões</span>
                     </div>
-                `;
-            }).join('');
-        }
-
-        function quickScheduleClient(encodedName, encodedPhone) {
-            switchMainTab('agenda');
-            cancelEdit();
-            document.getElementById('input-name').value = decodeURIComponent(encodedName || '');
-            document.getElementById('input-phone').value = decodeURIComponent(encodedPhone || '');
-            document.getElementById('input-name').focus();
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-800 text-xs">
+                        <span class="text-emerald-400 font-semibold">Concluído: ${formatCurrencyBRL(c.totalSpent)}</span>
+                        ${c.noShows > 0 ? `<span class="text-rose-400 font-medium">${c.noShows} falta(s)</span>` : `<span class="text-zinc-500">Última: ${formatDateBR(c.lastDate)}</span>`}
+                    </div>
+                </div>
+            `).join('');
         }
 
         function setFinancePeriod(period) {
             state.financePeriod = period;
             document.querySelectorAll('.fin-period-btn').forEach(btn => {
-                btn.className = btn.dataset.finPeriod === period
+                const isSelected = btn.getAttribute('data-fin-period') === period;
+                btn.className = isSelected
                     ? 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
                     : 'fin-period-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
             });
             renderFinanceSection();
         }
 
+        function setPaymentFilter(payMethod) {
+            state.paymentFilter = payMethod;
+            document.querySelectorAll('.pay-filter-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-pay-filter') === payMethod;
+                btn.className = isSelected
+                    ? 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-dark-800 text-white'
+                    : 'pay-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-zinc-200';
+            });
+            renderFinanceSection();
+        }
+
+        function toggleFinanceNoShowOnly() {
+            state.financeOnlyNoShow = !state.financeOnlyNoShow;
+            const btn = document.getElementById('toggle-noshow-filter-btn');
+            const label = document.getElementById('toggle-noshow-filter-label');
+            if (btn && label) {
+                if (state.financeOnlyNoShow) {
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400 text-white text-xs font-semibold transition-colors flex items-center gap-1.5';
+                    label.textContent = 'Mostrando só "Não veio"';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition-colors flex items-center gap-1.5';
+                    label.textContent = 'Ver só "Não veio"';
+                }
+            }
+            renderFinanceSection();
+        }
+
+        function matchesFinancePeriod(aptDate, todayISO, selectedMonth) {
+            if (state.financePeriod === 'today') return aptDate === todayISO;
+            if (state.financePeriod === 'month') return Boolean(aptDate && aptDate.startsWith(selectedMonth));
+            return true;
+        }
+
         function renderFinanceSection() {
             const todayISO = getDateOffsetISO(0);
             const selectedMonth = state.financeMonth || todayISO.slice(0, 7);
 
-            let dayTotal = 0, dayCount = 0, monthTotal = 0, monthCount = 0;
-            state.appointments.forEach(app => {
-                const price = parseCurrencyToNumber(app.price);
-                if (price <= 0 || app.status !== 'concluido') return;
-                if (app.date === todayISO) { dayTotal += price; dayCount++; }
-                if (app.date && app.date.startsWith(selectedMonth)) { monthTotal += price; monthCount++; }
-            });
+            const completedToday = state.appointments.filter(a => a.status === 'concluido' && a.date === todayISO);
+            const completedMonth = state.appointments.filter(a => a.status === 'concluido' && a.date && a.date.startsWith(selectedMonth));
+
+            const dayTotal = completedToday.reduce((sum, a) => sum + parseCurrencyToNumber(a.price), 0);
+            const monthTotal = completedMonth.reduce((sum, a) => sum + parseCurrencyToNumber(a.price), 0);
 
             document.getElementById('fin-card-day-total').textContent = formatCurrencyBRL(dayTotal);
-            document.getElementById('fin-card-day-sub').textContent = `${dayCount} ${dayCount === 1 ? 'concluída no dia' : 'concluídas no dia'}`;
+            document.getElementById('fin-card-day-sub').textContent = `${completedToday.length} concluída(s) no dia`;
+
             document.getElementById('fin-card-month-total').textContent = formatCurrencyBRL(monthTotal);
-            document.getElementById('fin-card-month-sub').textContent = `${monthCount} ${monthCount === 1 ? 'concluída no mês' : 'concluídas no mês'}`;
+            document.getElementById('fin-card-month-sub').textContent = `${completedMonth.length} concluída(s) no mês`;
+
             document.getElementById('fin-card-studio-month').textContent = formatCurrencyBRL(monthTotal * 0.30);
             document.getElementById('fin-card-studio-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(dayTotal * 0.30)}`;
+
             document.getElementById('fin-card-net-month').textContent = formatCurrencyBRL(monthTotal * 0.70);
             document.getElementById('fin-card-net-day-sub').textContent = `Concluídas hoje: ${formatCurrencyBRL(dayTotal * 0.70)}`;
 
-            let entries = state.appointments.filter(app => app.status === 'concluido');
-            let title = 'Extrato Geral';
-            if (state.financePeriod === 'month') {
-                entries = entries.filter(app => app.date && app.date.startsWith(selectedMonth));
-                title = `Extrato do Mês - Concluídos (${formatMonthLabel(selectedMonth)})`;
-            } else if (state.financePeriod === 'today') {
-                entries = entries.filter(app => app.date === todayISO);
-                title = `Extrato de Hoje - Concluídos (${formatDateBR(todayISO)})`;
-            }
+            // Resumo de clientes que NÃO VIERAM (em vermelho, sem entrar no faturamento)
+            const periodAppointments = state.appointments.filter(a => matchesFinancePeriod(a.date, todayISO, selectedMonth));
+            const noShowPeriod = periodAppointments.filter(a => a.status === 'nao_veio');
+            const noShowTotal = noShowPeriod.reduce((sum, a) => sum + parseCurrencyToNumber(a.price), 0);
 
-            const payTotals = { pix: { total: 0, count: 0 }, cartao: { total: 0, count: 0 }, dinheiro: { total: 0, count: 0 } };
-            entries.forEach(app => {
-                const price = parseCurrencyToNumber(app.price);
-                if (price <= 0) return;
-                const m = normalizePaymentMethod(app.paymentMethod);
-                payTotals[m].total += price;
-                payTotals[m].count += 1;
+            const periodBadge = document.getElementById('fin-card-noshow-period-badge');
+            if (periodBadge) {
+                periodBadge.textContent = state.financePeriod === 'today' ? 'Hoje' : (state.financePeriod === 'month' ? `Mês ${selectedMonth}` : 'Todo o período');
+            }
+            document.getElementById('fin-card-noshow-total').textContent = formatCurrencyBRL(noShowTotal);
+            document.getElementById('fin-card-noshow-sub').textContent = `${noShowPeriod.length} cliente(s) não vieram no período (não somado ao faturamento)`;
+
+            // Totais por forma de pagamento (apenas concluídos no período)
+            const completedPeriod = periodAppointments.filter(a => a.status === 'concluido');
+            ['pix', 'cartao', 'dinheiro'].forEach(method => {
+                const items = completedPeriod.filter(a => normalizePaymentMethod(a.paymentMethod) === method);
+                const sum = items.reduce((acc, a) => acc + parseCurrencyToNumber(a.price), 0);
+                const totalEl = document.getElementById(`fin-pay-${method}-total`);
+                const countEl = document.getElementById(`fin-pay-${method}-count`);
+                if (totalEl) totalEl.textContent = formatCurrencyBRL(sum);
+                if (countEl) countEl.textContent = `${items.length} lançamento(s)`;
             });
 
-            document.getElementById('fin-pay-pix-total').textContent = formatCurrencyBRL(payTotals.pix.total);
-            document.getElementById('fin-pay-pix-count').textContent = `${payTotals.pix.count} ${payTotals.pix.count === 1 ? 'lançamento' : 'lançamentos'}`;
-            document.getElementById('fin-pay-cartao-total').textContent = formatCurrencyBRL(payTotals.cartao.total);
-            document.getElementById('fin-pay-cartao-count').textContent = `${payTotals.cartao.count} ${payTotals.cartao.count === 1 ? 'lançamento' : 'lançamentos'}`;
-            document.getElementById('fin-pay-dinheiro-total').textContent = formatCurrencyBRL(payTotals.dinheiro.total);
-            document.getElementById('fin-pay-dinheiro-count').textContent = `${payTotals.dinheiro.count} ${payTotals.dinheiro.count === 1 ? 'lançamento' : 'lançamentos'}`;
+            // Extrato (mostra concluídos e também quem não veio em vermelho; ou só quem não veio se o filtro estiver ativo)
+            let ledgerItems = periodAppointments.filter(a =>
+                state.financeOnlyNoShow ? a.status === 'nao_veio' : (a.status === 'concluido' || a.status === 'nao_veio')
+            );
 
-            let filtered = [...entries];
             if (state.paymentFilter !== 'all') {
-                filtered = filtered.filter(app => normalizePaymentMethod(app.paymentMethod) === state.paymentFilter);
-                title += ` • ${PAYMENT_LABELS[state.paymentFilter]}`;
+                ledgerItems = ledgerItems.filter(a => normalizePaymentMethod(a.paymentMethod) === state.paymentFilter);
             }
 
-            const valued = filtered
-                .filter(app => parseCurrencyToNumber(app.price) > 0)
-                .sort((a, b) => a.date !== b.date ? b.date.localeCompare(a.date) : b.time.localeCompare(a.time));
+            ledgerItems.sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : b.time.localeCompare(a.time));
 
-            document.getElementById('finance-table-heading').textContent = title;
-            document.getElementById('finance-table-count').textContent = `${valued.length} ${valued.length === 1 ? 'lançamento' : 'lançamentos'}`;
+            const tableHeading = document.getElementById('finance-table-heading');
+            const tableCount = document.getElementById('finance-table-count');
+            const ledgerList = document.getElementById('finance-ledger-list');
 
-            const ledgerEl = document.getElementById('finance-ledger-list');
-            if (valued.length === 0) {
-                ledgerEl.innerHTML = `<div class="p-8 rounded-xl bg-dark-950/60 border border-dashed border-dark-800 text-center text-xs text-zinc-500">Nenhum valor concluído neste período.</div>`;
+            if (tableHeading) {
+                tableHeading.textContent = state.financeOnlyNoShow
+                    ? 'Clientes que Não Vieram'
+                    : 'Extrato (Concluídos e Não Veio)';
+            }
+            if (tableCount) tableCount.textContent = `${ledgerItems.length} lançamento(s)`;
+            if (!ledgerList) return;
+
+            if (ledgerItems.length === 0) {
+                ledgerList.innerHTML = `
+                    <div class="bg-dark-950 border border-dashed border-dark-800 rounded-xl p-6 text-center text-xs text-zinc-500">
+                        Nenhum lançamento encontrado para os filtros selecionados.
+                    </div>
+                `;
                 return;
             }
 
-            ledgerEl.innerHTML = valued.map(app => {
-                const price = parseCurrencyToNumber(app.price);
-                const depositAmt = parseCurrencyToNumber(app.depositAmount);
-                const studioCut = price * 0.30;
-                const artistNet = price * 0.70;
-                const statusInfo = STATUS_CONFIG[app.status] || STATUS_CONFIG.concluido;
-                const payLabel = PAYMENT_LABELS[normalizePaymentMethod(app.paymentMethod)];
+            ledgerList.innerHTML = ledgerItems.map(apt => {
+                const isNoShow = apt.status === 'nao_veio';
+                const val = parseCurrencyToNumber(apt.price);
+                const st = STATUS_CONFIG[apt.status] || STATUS_CONFIG.concluido;
 
                 return `
-                    <div class="bg-dark-950 border border-dark-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-800 text-center shrink-0">
-                                <div class="text-xs font-bold text-zinc-200">${formatDateBR(app.date).slice(0, 5)}</div>
-                                <div class="text-[10px] text-zinc-500">${escapeHTML(app.time)}</div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border ${isNoShow ? 'bg-rose-950/20 border-rose-500/40' : 'bg-dark-950 border-dark-800'}">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-semibold text-zinc-400">${formatDateBR(apt.date)} • ${escapeHTML(apt.time)}</span>
+                                <span class="text-sm font-bold ${isNoShow ? 'text-rose-300' : 'text-white'}">${escapeHTML(apt.name)}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-dark-800 text-[11px] text-zinc-300">${PAYMENT_LABELS[normalizePaymentMethod(apt.paymentMethod)]}</span>
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-semibold text-sm text-white truncate">${escapeHTML(app.name)}</span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700">${escapeHTML(payLabel)}</span>
-                                    <button type="button" onclick="cycleStatus('${app.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${statusInfo.classes}">${statusInfo.label}</button>
-                                    ${depositAmt > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">Sinal: ${formatCurrencyBRL(depositAmt)}</span>` : ''}
-                                </div>
-                                ${app.notes ? `<p class="text-[11px] text-zinc-500 truncate mt-0.5">${escapeHTML(app.notes)}</p>` : ''}
-                            </div>
+                            ${apt.notes ? `<p class="text-xs text-zinc-500">${escapeHTML(apt.notes)}</p>` : ''}
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-4 text-xs shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-dark-800/80">
-                            <div class="text-right">
-                                <span class="block text-[10px] text-zinc-500">Valor Tattoo</span>
-                                <span class="font-bold text-emerald-400">${formatCurrencyBRL(price)}</span>
-                            </div>
-                            <div class="text-right">
-                                <span class="block text-[10px] text-zinc-500">30% Estúdio</span>
-                                <span class="font-semibold text-amber-400">${formatCurrencyBRL(studioCut)}</span>
-                            </div>
-                            <div class="text-right min-w-[85px]">
-                                <span class="block text-[10px] text-zinc-500">Seu (70%)</span>
-                                <span class="font-bold text-sky-300">${formatCurrencyBRL(artistNet)}</span>
-                            </div>
-                            <button type="button" onclick="startEdit('${app.id}')" class="p-1.5 rounded-lg bg-dark-900 hover:bg-dark-800 border border-dark-800 text-zinc-400 hover:text-white transition-colors" title="Editar">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3">
+                            <button type="button" onclick="cycleAppointmentStatus('${apt.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors ${st.classes}">
+                                <i data-lucide="${st.icon}" class="w-3.5 h-3.5"></i>
+                                <span>${st.label}</span>
                             </button>
+                            <div class="text-right min-w-[95px]">
+                                <div class="text-sm font-bold ${isNoShow ? 'text-rose-400 line-through' : 'text-emerald-400'}">
+                                    ${formatCurrencyBRL(val)}
+                                </div>
+                                ${isNoShow
+                                    ? `<div class="text-[10px] text-rose-400/90">Não somado</div>`
+                                    : `<div class="text-[10px] text-zinc-500">Estúdio: ${formatCurrencyBRL(val * 0.3)}</div>`
+                                }
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
+        function setupEventListeners() {
+            document.getElementById('appointment-form')?.addEventListener('submit', handleAppointmentFormSubmit);
+            document.getElementById('input-date')?.addEventListener('change', checkScheduleConflict);
+            document.getElementById('input-time')?.addEventListener('change', checkScheduleConflict);
+
+            document.getElementById('input-phone')?.addEventListener('input', e => applyPhoneMask(e.target));
+            document.getElementById('input-price')?.addEventListener('input', e => applyCurrencyMask(e.target));
+            document.getElementById('input-deposit-amount')?.addEventListener('input', e => applyCurrencyMask(e.target));
+
+            document.getElementById('search-input')?.addEventListener('input', e => {
+                state.searchQuery = e.target.value;
+                const clearBtn = document.getElementById('clear-search-btn');
+                if (clearBtn) {
+                    clearBtn.classList.toggle('hidden', !state.searchQuery);
+                }
+                renderAppointmentsList();
+            });
+
+            document.getElementById('filter-specific-date')?.addEventListener('change', e => {
+                state.specificDate = e.target.value;
+                renderAppointmentsList();
+            });
+
+            document.getElementById('clients-search-input')?.addEventListener('input', e => {
+                state.clientsSearch = e.target.value;
+                renderClientsList();
+            });
+
+            document.getElementById('finance-month-picker')?.addEventListener('change', e => {
+                state.financeMonth = e.target.value;
+                renderFinanceSection();
+            });
+
+            document.getElementById('modal-cancel-btn')?.addEventListener('click', closeDeleteModal);
+            document.getElementById('modal-confirm-btn')?.addEventListener('click', confirmDeleteAppointment);
+
+            document.getElementById('import-backup-btn')?.addEventListener('click', () => {
+                const fileInput = document.getElementById('import-backup-input');
+                if (fileInput) {
+                    fileInput.value = '';
+                    fileInput.click();
+                }
+            });
+            document.getElementById('import-backup-input')?.addEventListener('change', importBackup);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+                warning: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
+                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+                info: 'bg-dark-900/95 border-dark-700 text-zinc-200'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function downloadFile(content, filename, mimeType) {
             const blob = new Blob([content], { type: mimeType });
             const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
             URL.revokeObjectURL(url);
         }
 
-        function exportMonthValuesOnly() {
-            const selectedMonth = state.financeMonth || getDateOffsetISO(0).slice(0, 7);
-            const entries = state.appointments
-                .filter(a => a.date && a.date.startsWith(selectedMonth) && a.status === 'concluido')
-                .map(a => ({ ...a, price: parseCurrencyToNumber(a.price) }))
-                .filter(a => a.price > 0)
-                .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
-
-            if (!entries.length) return showToast('Sem valores concluídos no mês para exportar.', 'warning');
-            const total = entries.reduce((s, x) => s + x.price, 0);
-            const lines = [
-                ...entries.map(x => formatCurrencyBRL(x.price)),
-                '',
-                `Total Bruto: ${formatCurrencyBRL(total)}`,
-                `30% Estúdio: ${formatCurrencyBRL(total * 0.30)}`,
-                `Total Líquido: ${formatCurrencyBRL(total * 0.70)}`
-            ];
-            downloadTextFile(`extrato-valores-${selectedMonth}.txt`, lines.join('\n'));
-            showToast('Extrato do mês exportado!', 'success');
-        }
-
-        function exportDayAllEntries() {
-            const todayISO = getDateOffsetISO(0);
-            const entries = state.appointments
-                .filter(a => a.date === todayISO && a.status === 'concluido')
-                .map(a => ({ ...a, price: parseCurrencyToNumber(a.price) || parseCurrencyToNumber(a.depositAmount) }))
-                .filter(a => a.price > 0)
-                .sort((a, b) => a.time.localeCompare(b.time));
-
-            if (!entries.length) return showToast('Sem valores concluídos hoje para exportar.', 'warning');
-            const total = entries.reduce((s, x) => s + x.price, 0);
-            const lines = [
-                ...entries.map(x => formatCurrencyBRL(x.price)),
-                '',
-                `Total Bruto: ${formatCurrencyBRL(total)}`,
-                `30% Estúdio: ${formatCurrencyBRL(total * 0.30)}`,
-                `Total Líquido: ${formatCurrencyBRL(total * 0.70)}`
-            ];
-            downloadTextFile(`extrato-dia-${todayISO}.txt`, lines.join('\n'));
-            showToast('Extrato de hoje exportado!', 'success');
-        }
-
-        function exportMonthAllEntries() {
-            const selectedMonth = state.financeMonth || getDateOffsetISO(0).slice(0, 7);
-            const entries = state.appointments
-                .filter(a => a.date && a.date.startsWith(selectedMonth))
-                .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
-
-            if (!entries.length) return showToast('Sem lançamentos no mês para exportar.', 'warning');
-            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-            const header = ['Data', 'Hora', 'Cliente', 'Telefone', 'Pagamento', 'Status', 'Valor Tattoo', 'Sinal Pago', '30% Estúdio', 'Seu 70%', 'Observações'].map(esc).join(';');
-            const rows = entries.map(item => {
-                const price = parseCurrencyToNumber(item.price);
-                const dep = parseCurrencyToNumber(item.depositAmount);
-                return [
-                    formatDateBR(item.date), item.time, item.name, item.phone,
-                    PAYMENT_LABELS[normalizePaymentMethod(item.paymentMethod)],
-                    STATUS_CONFIG[item.status]?.label || item.status,
-                    price.toFixed(2).replace('.', ','), dep.toFixed(2).replace('.', ','),
-                    (price * 0.30).toFixed(2).replace('.', ','), (price * 0.70).toFixed(2).replace('.', ','),
-                    item.notes
-                ].map(esc).join(';');
-            });
-            downloadTextFile(`extrato-mes-${selectedMonth}.csv`, '\uFEFF' + [header, ...rows].join('\n'), 'text/csv;charset=utf-8');
-            showToast('Planilha CSV exportada!', 'success');
-        }
-
         function exportBackup() {
-            if (!state.appointments.length) return showToast('Não há agendamentos para exportar.', 'warning');
-            downloadTextFile(`maik-rocha-tattoo-agenda-${getDateOffsetISO(0)}.json`, JSON.stringify(state.appointments, null, 2), 'application/json');
-            showToast('Backup JSON exportado!', 'success');
+            const payload = JSON.stringify(state.appointments, null, 2);
+            downloadFile(payload, `agenda-maik-rocha-${getDateOffsetISO(0)}.json`, 'application/json;charset=utf-8');
+            showToast('Backup exportado com sucesso!', 'success');
         }
 
         function importBackup(event) {
-            const file = event?.target?.files?.[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = e => {
+            reader.onload = () => {
                 try {
-                    const parsed = JSON.parse(String(e.target.result || ''));
+                    const parsed = JSON.parse(String(reader.result || '[]'));
                     const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null);
-                    if (!Array.isArray(list)) throw new Error('Formato inválido');
-
-                    const existingIds = new Set(state.appointments.map(a => a.id));
-                    let added = 0;
-                    list.forEach((item, idx) => {
-                        if (!item || !item.date || !item.time || !(item.name || item.clientName)) return;
-                        const norm = normalizeAppointmentItem(item, idx);
-                        if (!existingIds.has(norm.id)) {
-                            state.appointments.push(norm);
-                            existingIds.add(norm.id);
-                            added++;
-                        }
-                    });
-
+                    if (!Array.isArray(list)) {
+                        showToast('Arquivo de backup inválido.', 'error');
+                        return;
+                    }
+                    state.appointments = list.map((item, idx) => normalizeAppointmentItem(item, idx));
                     saveAppointments();
                     renderAll();
-                    showToast(`${added} agendamento(s) importado(s)!`, 'success');
+                    showToast(`${state.appointments.length} agendamentos importados!`, 'success');
                 } catch (err) {
-                    console.error(err);
-                    showToast('Arquivo de backup inválido.', 'error');
+                    console.error('Erro ao importar backup:', err);
+                    showToast('Não foi possível ler o arquivo JSON.', 'error');
                 }
             };
             reader.readAsText(file);
         }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-dark-900 border-emerald-500/40 text-emerald-300',
-                error: 'bg-dark-900 border-rose-500/40 text-rose-300',
-                warning: 'bg-dark-900 border-amber-500/40 text-amber-300',
-                info: 'bg-dark-900 border-brand-500/40 text-zinc-200'
-            };
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl border shadow-2xl text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
-            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+        function exportMonthValuesOnly() {
+            const selectedMonth = state.financeMonth || getDateOffsetISO(0).slice(0, 7);
+            const rows = state.appointments
+                .filter(a => a.status === 'concluido' && a.date && a.date.startsWith(selectedMonth) && parseCurrencyToNumber(a.price) > 0)
+                .sort((a, b) => a.date.localeCompare(b.date));
+            if (rows.length === 0) return showToast('Nenhum valor concluído neste mês.', 'warning');
+            const total = rows.reduce((sum, a) => sum + parseCurrencyToNumber(a.price), 0);
+            const lines = [
+                'Data;Valor;FormaPagamento',
+                ...rows.map(a => `${formatDateBR(a.date)};${parseCurrencyToNumber(a.price).toFixed(2).replace('.', ',')};${PAYMENT_LABELS[normalizePaymentMethod(a.paymentMethod)]}`),
+                `TOTAL;${total.toFixed(2).replace('.', ',')};`
+            ];
+            downloadFile('\uFEFF' + lines.join('\n'), `valores-mes-${selectedMonth}.csv`, 'text/csv;charset=utf-8');
+            showToast('Relatório de valores do mês exportado!', 'success');
+        }
+
+        function exportDayAllEntries() {
+            const todayISO = getDateOffsetISO(0);
+            const rows = state.appointments
+                .filter(a => a.status === 'concluido' && a.date === todayISO)
+                .sort((a, b) => a.time.localeCompare(b.time));
+            if (rows.length === 0) return showToast('Nenhum atendimento concluído hoje.', 'warning');
+            const lines = [
+                'Data;Hora;Cliente;Valor;30_Estudio;70_Liquido;Pagamento',
+                ...rows.map(a => {
+                    const val = parseCurrencyToNumber(a.price);
+                    return `${formatDateBR(a.date)};${a.time};"${a.name.replace(/"/g, '""')}";${val.toFixed(2).replace('.', ',')};${(val * 0.3).toFixed(2).replace('.', ',')};${(val * 0.7).toFixed(2).replace('.', ',')};${PAYMENT_LABELS[normalizePaymentMethod(a.paymentMethod)]}`;
+                })
+            ];
+            downloadFile('\uFEFF' + lines.join('\n'), `concluidos-dia-${todayISO}.csv`, 'text/csv;charset=utf-8');
+            showToast('Relatório do dia exportado!', 'success');
+        }
+
+        function exportMonthAllEntries() {
+            const selectedMonth = state.financeMonth || getDateOffsetISO(0).slice(0, 7);
+            const rows = state.appointments
+                .filter(a => a.status === 'concluido' && a.date && a.date.startsWith(selectedMonth))
+                .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : a.time.localeCompare(b.time));
+            if (rows.length === 0) return showToast('Nenhum atendimento concluído neste mês.', 'warning');
+            const lines = [
+                'Data;Hora;Cliente;Valor;30_Estudio;70_Liquido;Pagamento;Observacoes',
+                ...rows.map(a => {
+                    const val = parseCurrencyToNumber(a.price);
+                    return `${formatDateBR(a.date)};${a.time};"${a.name.replace(/"/g, '""')}";${val.toFixed(2).replace('.', ',')};${(val * 0.3).toFixed(2).replace('.', ',')};${(val * 0.7).toFixed(2).replace('.', ',')};${PAYMENT_LABELS[normalizePaymentMethod(a.paymentMethod)]};"${(a.notes || '').replace(/"/g, '""')}"`;
+                })
+            ];
+            downloadFile('\uFEFF' + lines.join('\n'), `financeiro-mes-${selectedMonth}.csv`, 'text/csv;charset=utf-8');
+            showToast('Planilha CSV do mês exportada!', 'success');
         }
 
         function renderAll() {
-            const todayISO = getDateOffsetISO(0);
-            document.getElementById('header-today-label').textContent = `Agenda • ${getDayOfWeekName(todayISO)}, ${formatDateBR(todayISO)}`;
+            const headerLabel = document.getElementById('header-today-label');
+            if (headerLabel) {
+                const todayISO = getDateOffsetISO(0);
+                headerLabel.textContent = `${getDayOfWeekName(todayISO)}, ${formatDateBR(todayISO)}`;
+            }
             updateStats();
             renderAppointmentsList();
             renderClientsList();
